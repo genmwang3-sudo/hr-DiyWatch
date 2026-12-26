@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">环</string>
+    <string name="notification_service_label">环 · 连接与通知守护</string>
+</resources>

@@ -1,0 +1,19 @@
+# Build artifacts & local caches
+*.class
+*.apk
+local.properties
+.gradle/
+.kotlin/
+**/build/
+**/out/
+
+# Signing & secrets
+signing/
+*.jks
+*.keystore
+.env
+.env.*
+
+# OS metadata
+.DS_Store
+Thumbs.db
