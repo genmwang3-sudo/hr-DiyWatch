@@ -4,20 +4,28 @@
 
 ![荣耀手表 Fit 6 四款自制表盘合集](docs/images/%E5%9B%9B%E6%AC%BE%E8%A1%A8%E7%9B%98%E5%90%88%E9%9B%86.png)
 
+### v1.1.0 新增表盘预览
+
+| 健身记录数字 v2（`ActivityDigital_Fit6_v2.hnt`） | Nike 地球·动感红 v1（`NikeGlobe_Fit6_v1.hnt`） |
+| :---: | :---: |
+| ![健身记录数字 v2 预览](watchfaces/activity_digital/preview_v2.png) | ![Nike 地球·动感红 v1 预览](watchfaces/nike_globe/preview_v1.png) |
+
 ---
 
 ## 快速下载（GitHub / Gitee）
 
-- **GitHub Releases**：**[v1.0.0](https://github.com/genmwang3-sudo/hr-DiyWatch/releases/tag/v1.0.0)**（含 APK 与 4 款 `.hnt` 直链）
-- **Gitee 国内镜像**：**[gnakm/hr-DiyWatch](https://gitee.com/gnakm/hr-DiyWatch)** ｜ **[Releases v1.0.0](https://gitee.com/gnakm/hr-DiyWatch/releases/tag/v1.0.0)**（4 款 `.hnt` 也可直接进入 `watchfaces/` 目录下载）
+- **GitHub Releases**：**[v1.1.0](https://github.com/genmwang3-sudo/hr-DiyWatch/releases/tag/v1.1.0)**（含 APK 与 6 款 `.hnt` 直链）
+- **Gitee 国内镜像**：**[gnakm/hr-DiyWatch](https://gitee.com/gnakm/hr-DiyWatch)** ｜ **[Releases v1.1.0](https://gitee.com/gnakm/hr-DiyWatch/releases/tag/v1.1.0)**（6 款 `.hnt` 也可直接进入 `watchfaces/` 目录下载）
 
 | 文件名 | 类型 | 说明 |
 | :--- | :--- | :--- |
-| `HonorFit6Companion-v1.0.0-debug.apk` | Android 安装包 | 适配荣耀手表 Fit 6 的伴侣 App（Debug 构建，约 57.6 MB），支持离线推送并激活 `.hnt` 表盘 |
+| `HonorFit6Companion-v1.1.0-debug.apk` | Android 安装包 | 适配荣耀手表 Fit 6 的伴侣 App（基于 `1.0.3` 适配，Debug 构建，约 57.6 MB），支持离线推送并激活 `.hnt` 表盘 |
 | `InfographRose_Fit6_v10.hnt` | 表盘包 | 图文暗红 v10：模拟指针 + 48 格逐格亮灯动态站立圈 + 3 槽位原生自定义组件 + 点击跳转 |
 | `ModularUltra_Fit6_v2.hnt` | 表盘包 | 超级模块·精准 v2：超大窄体数字 + 左侧实时气压 / 右侧实时海拔与动态刻度条 + 昼夜图标 |
 | `AllInOne_Fit6_v1.hnt` | 表盘包 | 实用超全功能 v1：睡眠/天气/农历/12 时辰/月相/距离小数 + 16 处跳转热区 + AOD 息屏显示（`3.73%`） |
 | `MinimalTitanium_Fit6_v1.hnt` | 表盘包 | 极简钛金 v1（AI 原创）：双色几何大字 + 步数/心率/电量三微环 + 可切换快捷胶囊 + 细线 AOD（`3.58%`） |
+| `ActivityDigital_Fit6_v2.hnt` | 表盘包 | 健身记录数字 v2：Apple Watch 健身三环 + 实时卡路里/中高强度/站立 + 实时心率 + 息屏 AOD（`3.55%`），v2 修复左上角星期/日期文字重叠 |
+| `NikeGlobe_Fit6_v1.hnt` | 表盘包 | Nike 地球·动感红 v1：3D 倾角地球线框 + 单 `ARC_RES` 秒级旋转纹理 + 气温/电量弧条 + 昨日/今日/明日日期胶囊 + 线框 AOD（`2.16%`） |
 
 > 离线推送并安装成功的表盘会保存在手表本地列表中，切回官方表盘后不会消失，随时可再切回来。
 
@@ -44,6 +52,8 @@ hr-DiyWatch/
 │   ├── modular_ultra/                            # 超级模块·精准 v2（.java + .hnt + 预览）
 │   ├── all_in_one/                               # 实用超全功能 v1（.java + .hnt + 全亮/AOD 预览）
 │   ├── minimal_titanium/                         # 极简钛金 v1（.java + .hnt + 全亮/AOD 预览）
+│   ├── activity_digital/                         # 健身记录数字 v2（.java + .hnt + 全亮/AOD 预览）
+│   ├── nike_globe/                               # Nike 地球·动感红 v1（.java + .hnt + 全亮/AOD 预览）
 │   └── tools/CoolApkCollage.java                 # 合集封面图生成脚本
 └── companion-app/                                # 适配 Fit 6 的伴侣 App 源码（源自 honor-band-companion）
 ```
@@ -77,12 +87,13 @@ $jdk = "<你的 JDK17 bin 目录>"
 
 ## 实测状态说明
 
-- **已真机验证通过**：伴侣 App 对荣耀手表 Fit 6 的 BR/EDR 连接与离线 `.hnt` 推送激活；「图文暗红」系列的指针/弧条显示、点击跳转、文字居中与原生自定义组件结构。
+- **已真机验证通过**：伴侣 App 对荣耀手表 Fit 6 的 BR/EDR 连接与离线 `.hnt` 推送激活；「图文暗红」系列的指针/弧条显示、点击跳转、文字居中与原生自定义组件结构；`ActivityDigital_Fit6_v2.hnt`（已通过真机实拍确认健身三环/心率/时间显示，v2 修复了左上角星期与日期纵向重叠）。
 - **已完成编译、Protobuf 解码与预览图核验（待进一步真机实拍微调）**：
   - `InfographRose_Fit6_v10.hnt` 的底部 48 格动态站立遮罩圈
   - `ModularUltra_Fit6_v2.hnt` 的实时气压/海拔与 `LINE_RES` 侧边动态条、昼夜图标
   - `AllInOne_Fit6_v1.hnt` 的睡眠 `TEXT(142)`、距离小数 `238`、农历/月相及 AOD 切换
   - `MinimalTitanium_Fit6_v1.hnt` 的实机观感与 AOD 效果
+  - `NikeGlobe_Fit6_v1.hnt` 的秒级地球纹理扫掠与线框 AOD 效果
 
 ---
 
