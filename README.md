@@ -6,9 +6,10 @@
 
 ---
 
-## 快速下载（GitHub Releases）
+## 快速下载（GitHub / Gitee）
 
-前往 **[Releases v1.0.0](https://github.com/genmwang3-sudo/hr-DiyWatch/releases/tag/v1.0.0)** 一键下载编译好的安装包和表盘包：
+- **GitHub Releases**：**[v1.0.0](https://github.com/genmwang3-sudo/hr-DiyWatch/releases/tag/v1.0.0)**（含 APK 与 4 款 `.hnt` 直链）
+- **Gitee 国内镜像**：**[gnakm/hr-DiyWatch](https://gitee.com/gnakm/hr-DiyWatch)** ｜ **[Releases v1.0.0](https://gitee.com/gnakm/hr-DiyWatch/releases/tag/v1.0.0)**（4 款 `.hnt` 也可直接进入 `watchfaces/` 目录下载）
 
 | 文件名 | 类型 | 说明 |
 | :--- | :--- | :--- |
