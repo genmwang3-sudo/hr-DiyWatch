@@ -39,15 +39,15 @@ python watchface-kit/scripts/verify_hnt.py --all watchfaces
 | :---: | :---: | :---: | :---: |
 | ![寻路者 Ultra v2](watchfaces/wayfinder_ultra/preview_v2.png) | ![苹果模块 Ultra v2](watchfaces/apple_modular_ultra/preview_v2.png) | ![Ultra Flux v2](watchfaces/ultra_flux/preview_v2.png) | ![极光跑秒数字 v1](watchfaces/aurora_seconds/preview_v1.png) |
 
-| 情绪养生 v1 | 三轴镂空陀飞轮 v1 | 机械滚筒秒表 v1 |
+| 情绪养生 v1 | 三轴镂空陀飞轮 v2 | 极简滚筒 · 徕卡读时 v2 |
 | :---: | :---: | :---: |
-| ![情绪养生 v1](watchfaces/mood_wellness/preview_v1.png) | ![三轴镂空陀飞轮 v1](watchfaces/skeleton_tourbillon/preview_v1.png) | ![机械滚筒秒表 v1](watchfaces/rolling_seconds/preview_v1.png) |
+| ![情绪养生 v1](watchfaces/mood_wellness/preview_v1.png) | ![三轴镂空陀飞轮 v2](watchfaces/skeleton_tourbillon/preview_v2.png) | ![极简滚筒 · 徕卡读时 v2](watchfaces/rolling_seconds/preview_v2.png) |
 
 ---
 
 ## 快速下载（GitHub / Gitee）
 
-- **GitHub Releases**：**[v1.2.0](https://github.com/genmwang3-sudo/hr-DiyWatch/releases/tag/v1.2.0)**（含全部 13 款 `.hnt`）｜伴侣 App APK 沿用 **[v1.1.0](https://github.com/genmwang3-sudo/hr-DiyWatch/releases/tag/v1.1.0)**（无代码改动）
+- **GitHub Releases**：**[v1.2.1](https://github.com/genmwang3-sudo/hr-DiyWatch/releases/tag/v1.2.1)**（含最新 13 款 `.hnt`）｜伴侣 App APK 沿用 **[v1.1.0](https://github.com/genmwang3-sudo/hr-DiyWatch/releases/tag/v1.1.0)**（无代码改动）
 - **Gitee 国内镜像**：**[gnakm/hr-DiyWatch](https://gitee.com/gnakm/hr-DiyWatch)**（13 款 `.hnt` 可直接进入 `watchfaces/` 目录下载）
 
 | 文件名 | 类型 | 说明 |
@@ -64,8 +64,8 @@ python watchface-kit/scripts/verify_hnt.py --all watchfaces
 | `UltraFlux_Fit6_v2.hnt` | 表盘包 | Ultra Flux v2：watchOS 11 Flux 风格 + `LINE_RES(154)` 上升秒位背景 + 双线空心橙 AOD |
 | `AuroraSeconds_Fit6_v1.hnt` | 表盘包 | 极光跑秒数字 v1：`ARC_RES(154)` + 镂空跑道刻度遮罩 + 农历/天气/4 快捷入口 + AOD |
 | `MoodWellness_Fit6_v1.hnt` | 表盘包 | 情绪养生 v1：双非同心旋转眼珠 `HAND_RES(150/153)` + 5 档压力表情文案 + 四色动态压力条 + 12 时辰宜忌 + 闭眼 AOD |
-| `SkeletonTourbillon_Fit6_v1.hnt` | 表盘包 | 三轴镂空陀飞轮 v1：分针玫瑰金齿轮 / 时针精钢齿轮 / 6 点位飞行陀飞轮笼架三轴独立旋转 + 熏黑蓝宝石桥板 + 8 态月相 + 线框 AOD |
-| `RollingSeconds_Fit6_v1.hnt` | 表盘包 | 机械滚筒秒表 v1：徕卡胶片美学 + 三行联动秒筒（实验性调用 `246/247` 前两秒、`244/245` 前一秒、`63/64` 当前秒）+ 琥珀空心 AOD |
+| `SkeletonTourbillon_Fit6_v2.hnt` | 表盘包 | 三轴镂空陀飞轮 v2：高级制表极简重绘，拉丝桥板 + 精钢/香槟金细齿齿轮 + 6 点位飞行陀飞轮与蓝钢游丝 + 午夜蓝纯滑月相 + 羽化暗晕悬浮数字与 AOD |
+| `RollingSeconds_Fit6_v2.hnt` | 表盘包 | 极简滚筒 · 徕卡精密读时 v2：Braun / Leica 极简工业排版，纯黑无框 + 国际橙唯一点睛色 + 开放式三行滚动秒筒（实验性调用 `246/247`、`244/245`、`63/64`）与极简非对称 AOD |
 
 > 离线推送并安装成功的表盘会保存在手表本地列表中，切回官方表盘后不会消失，随时可再切回来。
 
@@ -119,8 +119,8 @@ hr-DiyWatch/
 - **已完成编译、`verify_hnt.py` Protobuf 全量校验与视觉预览复检（待进一步真机实拍反馈）**：
   - `WayfinderUltra_Fit6_v2.hnt`、`AppleModularUltra_Fit6_v2.hnt`、`UltraFlux_Fit6_v2.hnt`
   - `AuroraSeconds_Fit6_v1.hnt`、`MoodWellness_Fit6_v1.hnt`
-  - `SkeletonTourbillon_Fit6_v1.hnt`
-  - `RollingSeconds_Fit6_v1.hnt`（其中 `244~247` 前一秒/前两秒枚举已确认存在于官方工具枚举表且成功编入 Protobuf，Fit 6 实机固件是否实时填充这 4 个枚举待首测确认）
+  - `SkeletonTourbillon_Fit6_v2.hnt`
+  - `RollingSeconds_Fit6_v2.hnt`（其中 `244~247` 前一秒/前两秒枚举已确认存在于官方工具枚举表且成功编入 Protobuf，Fit 6 实机固件是否实时填充这 4 个枚举待首测确认）
 
 ### 两个已反汇编核实的 Fit 6 机制
 1. **长按切换表盘时非当前表盘只显示底图**：开源 `0x28` 协议仅下发 `com.honor.watchface`，不包含 `preview/` 缩略图；手表切换栏对非当前表盘会回退渲染第 0 张图 `A100_001.png`，切进去后动态图层全部正常。

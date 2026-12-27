@@ -10,58 +10,59 @@ import javax.imageio.ImageWriteParam;
 import javax.imageio.ImageWriter;
 import javax.imageio.stream.ImageOutputStream;
 
+/**
+ * Skeleton Tourbillon v2 — Openworked Haute-Horology Regulator for Honor Watch Fit 6 (410x502, HNHD07).
+ *
+ * Pure OLED black canvas, single circular brushed-gold chapter ring, 3 independent non-concentric
+ * mechanical axes (48-tooth gold minute wheel, 36-tooth steel hour wheel, 6 o'clock flying tourbillon
+ * with 4.5-turn hairspring & blued-steel seconds tip), floating frameless HONORSansCN time numerals,
+ * realistic silver moonphase, and minimal corner telemetry arcs.
+ */
 public class SkeletonTourbillonGenerator {
     static final int W = 410;
     static final int H = 502;
     static final int CX = W / 2;
+    static final int CY = H / 2;
 
-    // Swiss Haute Horlogerie palette
+    // Monochromatic haute-horology palette (pure black + champagne gold + brushed platinum + 1 jewel accent)
     static final Color PURE_BLACK = Color.BLACK;
-    static final Color PLATE_TOP = new Color(0x1E, 0x22, 0x2D);
-    static final Color PLATE_BOT = new Color(0x10, 0x13, 0x1A);
-    static final Color PLATE_RIM = new Color(0x3D, 0x44, 0x54);
-    static final Color WELL_BG = new Color(0x07, 0x09, 0x0E);
+    static final Color CAVITY_DARK = new Color(0x09, 0x0B, 0x0E);
+    static final Color CAVITY_MID = new Color(0x14, 0x18, 0x20);
+    static final Color GOLD_HI = new Color(0xF0, 0xDF, 0xC0);
+    static final Color GOLD = new Color(0xD8, 0xBC, 0x8C);
+    static final Color GOLD_MID = new Color(0xA8, 0x8A, 0x5B);
+    static final Color GOLD_DARK = new Color(0x5E, 0x4A, 0x2D);
+    static final Color GOLD_AOD = new Color(0x8C, 0x76, 0x52);
+    static final Color GOLD_AOD_DIM = new Color(0x46, 0x3B, 0x29);
 
-    static final Color ROSE_GOLD = new Color(0xE6, 0xB9, 0x80);
-    static final Color ROSE_GOLD_DARK = new Color(0xA6, 0x76, 0x42);
-    static final Color ROSE_GOLD_LIGHT = new Color(0xF6, 0xD8, 0xAC);
-    static final Color STEEL_LIGHT = new Color(0xD8, 0xDF, 0xEB);
-    static final Color STEEL_MID = new Color(0x8D, 0x97, 0xA8);
-    static final Color STEEL_DARK = new Color(0x4E, 0x55, 0x64);
-    static final Color BLUED_STEEL = new Color(0x4B, 0x8B, 0xFF);
-    static final Color RUBY = new Color(0xEB, 0x26, 0x55);
-    static final Color RUBY_DARK = new Color(0x8C, 0x10, 0x30);
-    static final Color IVORY = new Color(0xF5, 0xF2, 0xEB);
-    static final Color SUB_GREEN = new Color(0x34, 0xD3, 0x78);
-    static final Color MUTED_GRAY = new Color(0x96, 0x9D, 0xAC);
-    static final Color AOD_GOLD = new Color(0xD8, 0xA8, 0x70);
-    static final Color AOD_GOLD_DIM = new Color(0xA4, 0x7C, 0x4E);
+    static final Color STEEL_HI = new Color(0xEE, 0xF1, 0xF6);
+    static final Color STEEL = new Color(0xC9, 0xD0, 0xDB);
+    static final Color STEEL_MID = new Color(0x7E, 0x87, 0x96);
+    static final Color STEEL_DARK = new Color(0x3B, 0x41, 0x4C);
 
-    // Gear & Tourbillon centers
-    static final int LG_CX = 116, LG_CY = 160;   // Minute gear (153)
-    static final int RG_CX = 294, RG_CY = 160;   // Hour gear (150)
-    static final int TB_CX = 205, TB_CY = 356;   // 60s Tourbillon cage (154)
+    static final Color WARM_PLATINUM = new Color(0xEA, 0xE6, 0xDE);
+    static final Color CORNER_TEXT = new Color(0xC8, 0xC4, 0xBC);
+    static final Color CORNER_ICON = new Color(0xC9, 0xAF, 0x7A);
+    static final Color RUBY_CORE = new Color(0xB8, 0x20, 0x3A);
+    static final Color RUBY_HI = new Color(0xF0, 0x70, 0x88);
+    static final Color BLUED_STEEL = new Color(0x5B, 0x9B, 0xE6);
 
-    static Font fontNumBold;
-    static Font fontNumSemi;
-    static Font fontNumLight;
-    static Font fontDisplayRound;
-    static Font fontCnBold;
-    static Font fontCnReg;
-    static Font fontCnLight;
+    // Non-concentric movement centers (all hands <= 51,455 px^2)
+    static final int MIN_WHEEL_X = 262, MIN_WHEEL_Y = 184; // 128x128 = 16,384 px^2 (value_type=153)
+    static final int HR_WHEEL_X = 138, HR_WHEEL_Y = 218;   // 104x104 = 10,816 px^2 (value_type=150)
+    static final int TOURB_X = 205, TOURB_Y = 336;         // 136x136 = 18,496 px^2 (value_type=154)
+    static final int MOON_X = 205, MOON_Y = 96;
 
-    static File resDir;
-    static File previewDir;
-    static File projDir;
+    static Font fontLight;
+    static Font fontReg;
+    static Font fontMed;
+
+    static File resDir, previewDir, projDir;
     static int nextResId = 1;
     static final Map<String, String> resMap = new LinkedHashMap<>();
 
-    static String allocRes() {
-        return String.format(Locale.ROOT, "A100_%03d.png", nextResId++);
-    }
-
     static String saveRes(String key, BufferedImage img) throws IOException {
-        String name = allocRes();
+        String name = String.format(Locale.ROOT, "A100_%03d.png", nextResId++);
         ImageIO.write(img, "PNG", new File(resDir, name));
         if (key != null) resMap.put(key, name);
         return name;
@@ -81,416 +82,189 @@ public class SkeletonTourbillonGenerator {
         return new BufferedImage(w, h, alpha ? BufferedImage.TYPE_INT_ARGB : BufferedImage.TYPE_INT_RGB);
     }
 
-    static Font loadFontOrFallback(File[] dirs, String[] candidates, int fallbackStyle) {
-        for (String name : candidates) {
+    static Font loadFontOrFallback(File[] dirs, String[] names, int style) {
+        for (String name : names) {
             for (File dir : dirs) {
                 if (dir == null) continue;
                 File f = new File(dir, name);
                 if (f.exists() && f.canRead()) {
                     try {
                         return Font.createFont(Font.TRUETYPE_FONT, f);
-                    } catch (Exception ignored) {
-                    }
+                    } catch (Exception ignored) {}
                 }
             }
         }
-        return new Font(Font.SANS_SERIF, fallbackStyle, 20);
+        return new Font(Font.SANS_SERIF, style, 20);
     }
 
     static void loadFonts(File fontDir, File extraFontDir) {
         File[] dirs = new File[]{extraFontDir, fontDir};
-        fontNumBold = loadFontOrFallback(dirs, new String[]{"HONORSansCN-Medium.ttf", "calibrib.ttf", "arialbd.ttf"}, Font.BOLD);
-        fontNumSemi = loadFontOrFallback(dirs, new String[]{"HONORSansCN-Regular.ttf", "calibri.ttf", "arial.ttf"}, Font.PLAIN);
-        fontNumLight = loadFontOrFallback(dirs, new String[]{"HONORSansCN-Light.ttf", "calibril.ttf", "segoeuil.ttf"}, Font.PLAIN);
-        fontDisplayRound = loadFontOrFallback(dirs, new String[]{"calibrib.ttf", "HONORSansCN-Medium.ttf", "arialbd.ttf"}, Font.BOLD);
-        fontCnBold = loadFontOrFallback(dirs, new String[]{"HONORSansCN-Medium.ttf", "calibrib.ttf", "msyhbd.ttc"}, Font.BOLD);
-        fontCnReg = loadFontOrFallback(dirs, new String[]{"HONORSansCN-Regular.ttf", "calibri.ttf", "msyh.ttc"}, Font.PLAIN);
-        fontCnLight = loadFontOrFallback(dirs, new String[]{"HONORSansCN-Light.ttf", "calibril.ttf", "msyhl.ttc"}, Font.PLAIN);
+        fontLight = loadFontOrFallback(dirs, new String[]{"HONORSansCN-Light.ttf", "segoeuil.ttf", "GOTHIC.TTF", "calibril.ttf"}, Font.PLAIN);
+        fontReg = loadFontOrFallback(dirs, new String[]{"HONORSansCN-Regular.ttf", "GOTHIC.TTF", "segoeui.ttf", "calibri.ttf"}, Font.PLAIN);
+        fontMed = loadFontOrFallback(dirs, new String[]{"HONORSansCN-Medium.ttf", "segoeuisl.ttf", "GOTHIC.TTF", "arial.ttf"}, Font.PLAIN);
     }
 
-    static void drawCenteredText(Graphics2D g, String text, Font font, Color color, float cx, float cy) {
+    static void drawCentered(Graphics2D g, String text, Font font, Color c, float cx, float cy) {
         g.setFont(font);
-        g.setColor(color);
+        g.setColor(c);
         FontMetrics fm = g.getFontMetrics();
-        float x = cx - fm.stringWidth(text) / 2f;
-        float y = cy + (fm.getAscent() - fm.getDescent()) / 2f;
-        g.drawString(text, x, y);
+        g.drawString(text, cx - fm.stringWidth(text) / 2f, cy + (fm.getAscent() - fm.getDescent()) / 2f);
     }
 
-    static BufferedImage renderTextSprite(String text, Font font, Color color, int w, int h) {
+    static BufferedImage renderTextSprite(String text, Font font, Color c, int w, int h) {
         BufferedImage img = blank(w, h, true);
         Graphics2D g = g2(img);
-        drawCenteredText(g, text, font, color, w / 2f, h / 2f);
+        drawCentered(g, text, font, c, w / 2f, h / 2f);
         g.dispose();
         return img;
     }
 
-    // Soft sculpted rounded display digits via real GlyphVector outlines (with subtle embossed shadow for active bridge)
-    static BufferedImage renderRoundedDigit(int d, int w, int h, float aspectX, float roundStroke, Color color, boolean hollowOnly) {
+    // Floating frameless numeral with subtle soft drop shadow (no bloated strokes)
+    static BufferedImage renderFloatingDigit(String ch, Font font, Color topC, Color botC, int w, int h, boolean shadow) {
         BufferedImage img = blank(w, h, true);
         Graphics2D g = g2(img);
-        Font base = fontDisplayRound.deriveFont(Font.BOLD, 110f);
-        java.awt.font.FontRenderContext frc = g.getFontRenderContext();
-        Rectangle2D refB = base.createGlyphVector(frc, "0").getOutline().getBounds2D();
-
-        float pad = roundStroke * 0.65f + 2.5f;
-        float scaleY = (float) ((h - 2.0 * pad) / refB.getHeight());
-        float scaleX = scaleY * aspectX;
-
-        Shape raw = base.createGlyphVector(frc, String.valueOf(d)).getOutline();
-        Rectangle2D rb = raw.getBounds2D();
-        double scaledW = rb.getWidth() * scaleX;
-        double tx = (w - scaledW) / 2.0 - rb.getX() * scaleX;
-        double ty = pad - refB.getY() * scaleY;
-
-        AffineTransform at = new AffineTransform();
-        at.translate(tx, ty);
-        at.scale(scaleX, scaleY);
-        Shape s = at.createTransformedShape(raw);
-
-        if (hollowOnly) {
-            g.setColor(color);
-            g.setStroke(new BasicStroke(roundStroke, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g.draw(s);
-        } else {
-            // Subtle drop shadow for floating sculptural relief over smoked sapphire
-            Shape sh = AffineTransform.getTranslateInstance(0, 2.0).createTransformedShape(s);
-            g.setColor(new Color(0, 0, 0, 140));
-            g.fill(sh);
-            g.setStroke(new BasicStroke(roundStroke + 1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g.draw(sh);
-            g.setColor(color);
-            g.fill(s);
-            if (roundStroke > 0.2f) {
-                g.setStroke(new BasicStroke(roundStroke, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-                g.draw(s);
-            }
+        g.setFont(font);
+        FontMetrics fm = g.getFontMetrics();
+        float x = (w - fm.stringWidth(ch)) / 2f;
+        float y = h / 2f + (fm.getAscent() - fm.getDescent()) / 2f;
+        if (shadow) {
+            g.setColor(new Color(0, 0, 0, 175));
+            g.drawString(ch, x, y + 2.2f);
+            g.setColor(new Color(0, 0, 0, 95));
+            g.drawString(ch, x + 0.8f, y + 1.2f);
         }
+        g.setPaint(new GradientPaint(0, h * 0.14f, topC, 0, h * 0.86f, botC));
+        g.drawString(ch, x, y);
         g.dispose();
         return img;
     }
 
-    static BufferedImage renderColon(int w, int h, float dotD, Color color, boolean hollow) {
+    static BufferedImage renderFloatingColon(int w, int h, Color c, boolean shadow) {
         BufferedImage img = blank(w, h, true);
         Graphics2D g = g2(img);
-        g.setColor(color);
-        if (hollow) {
-            g.setStroke(new BasicStroke(1.8f));
-            g.draw(new Ellipse2D.Double((w - dotD) / 2.0, h * 0.30 - dotD / 2.0, dotD, dotD));
-            g.draw(new Ellipse2D.Double((w - dotD) / 2.0, h * 0.70 - dotD / 2.0, dotD, dotD));
-        } else {
-            g.fill(new Ellipse2D.Double((w - dotD) / 2.0, h * 0.30 - dotD / 2.0, dotD, dotD));
-            g.fill(new Ellipse2D.Double((w - dotD) / 2.0, h * 0.70 - dotD / 2.0, dotD, dotD));
+        float d = 4.4f;
+        double y1 = h * 0.36 - d / 2.0, y2 = h * 0.64 - d / 2.0;
+        if (shadow) {
+            g.setColor(new Color(0, 0, 0, 170));
+            g.fill(new Ellipse2D.Double((w - d) / 2.0, y1 + 1.8, d, d));
+            g.fill(new Ellipse2D.Double((w - d) / 2.0, y2 + 1.8, d, d));
         }
+        g.setColor(c);
+        g.fill(new Ellipse2D.Double((w - d) / 2.0, y1, d, d));
+        g.fill(new Ellipse2D.Double((w - d) / 2.0, y2, d, d));
         g.dispose();
         return img;
     }
 
-    // Watchmaker blued-steel slotted screw
-    static void drawBluedScrew(Graphics2D g, float cx, float cy, float r, double slotDeg) {
-        g.setColor(new Color(0x16, 0x22, 0x3A));
-        g.fill(new Ellipse2D.Double(cx - r - 1.0, cy - r - 1.0, (r + 1.0) * 2, (r + 1.0) * 2));
-        g.setPaint(new RadialGradientPaint(
-            new Point2D.Float(cx - r * 0.3f, cy - r * 0.3f), r * 1.4f,
-            new float[]{0f, 0.7f, 1f},
-            new Color[]{new Color(0x88, 0xB8, 0xFF), BLUED_STEEL, new Color(0x1C, 0x3A, 0x7A)}
-        ));
-        g.fill(new Ellipse2D.Double(cx - r, cy - r, r * 2, r * 2));
-        double rad = Math.toRadians(slotDeg);
-        g.setColor(new Color(0x0B, 0x16, 0x30));
-        g.setStroke(new BasicStroke(Math.max(1.1f, r * 0.36f), BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
-        g.draw(new Line2D.Double(cx - r * 0.85 * Math.cos(rad), cy - r * 0.85 * Math.sin(rad),
-                                 cx + r * 0.85 * Math.cos(rad), cy + r * 0.85 * Math.sin(rad)));
-    }
-
-    // Synthetic ruby jewel bearing with gold chaton bezel
-    static void drawRubyBearing(Graphics2D g, float cx, float cy, float r) {
-        g.setColor(ROSE_GOLD);
-        g.fill(new Ellipse2D.Double(cx - r - 2.2, cy - r - 2.2, (r + 2.2) * 2, (r + 2.2) * 2));
-        g.setPaint(new RadialGradientPaint(
-            new Point2D.Float(cx - r * 0.32f, cy - r * 0.32f), r * 1.3f,
-            new float[]{0f, 0.55f, 1f},
-            new Color[]{new Color(0xFF, 0x9E, 0xB8), RUBY, RUBY_DARK}
-        ));
-        g.fill(new Ellipse2D.Double(cx - r, cy - r, r * 2, r * 2));
-        g.setColor(new Color(255, 255, 255, 190));
-        g.fill(new Ellipse2D.Double(cx - r * 0.45, cy - r * 0.52, r * 0.38, r * 0.32));
-    }
-
-    // Precision skeletonized rotating gear (112x112 symmetric around 56,56)
-    static BufferedImage renderSkeletonGear(int sz, int teeth, double outerR, double innerR, Color cLight, Color cDark, boolean goldAccent) {
-        BufferedImage img = blank(sz, sz, true);
-        Graphics2D g = g2(img);
-        float cx = sz / 2f, cy = sz / 2f;
-
-        // Build involute-style gear silhouette
-        GeneralPath gear = new GeneralPath();
-        int steps = teeth * 4;
-        for (int i = 0; i < steps; i++) {
-            double a = (2.0 * Math.PI * i) / steps - Math.PI / 2.0;
-            int m = i % 4;
-            double r = (m == 1 || m == 2) ? outerR : (outerR - 6.0);
-            double x = cx + r * Math.cos(a);
-            double y = cy + r * Math.sin(a);
-            if (i == 0) gear.moveTo(x, y); else gear.lineTo(x, y);
-        }
-        gear.closePath();
-
-        // Subtract 5 curved skeleton cutouts
-        Area body = new Area(gear);
-        double holeInner = 16.0;
-        double holeOuter = innerR - 3.0;
-        for (int s = 0; s < 5; s++) {
-            double startDeg = s * 72.0 + 10.0;
-            double sweepDeg = 52.0;
-            double a0 = Math.toRadians(startDeg);
-            double a1 = Math.toRadians(startDeg + sweepDeg);
-            GeneralPath cutout = new GeneralPath();
-            cutout.moveTo(cx + holeInner * Math.cos(a0), cy + holeInner * Math.sin(a0));
-            cutout.lineTo(cx + holeOuter * Math.cos(a0), cy + holeOuter * Math.sin(a0));
-            for (int k = 1; k <= 8; k++) {
-                double ak = a0 + (a1 - a0) * k / 8.0;
-                cutout.lineTo(cx + holeOuter * Math.cos(ak), cy + holeOuter * Math.sin(ak));
-            }
-            cutout.lineTo(cx + holeInner * Math.cos(a1), cy + holeInner * Math.sin(a1));
-            for (int k = 7; k >= 0; k--) {
-                double ak = a0 + (a1 - a0) * k / 8.0;
-                cutout.lineTo(cx + holeInner * Math.cos(ak), cy + holeInner * Math.sin(ak));
-            }
-            cutout.closePath();
-            body.subtract(new Area(cutout));
-        }
-
-        // Metallic brushed gradient fill
-        g.setPaint(new LinearGradientPaint(0, 0, sz, sz, new float[]{0f, 0.5f, 1f}, new Color[]{cLight, cDark, cLight}));
-        g.fill(body);
-        g.setColor(new Color(0, 0, 0, 110));
-        g.setStroke(new BasicStroke(1.0f));
-        g.draw(body);
-
-        // Beveled inner ring
-        g.setColor(goldAccent ? ROSE_GOLD_LIGHT : STEEL_LIGHT);
-        g.setStroke(new BasicStroke(1.4f));
-        g.draw(new Ellipse2D.Double(cx - innerR + 1.5, cy - innerR + 1.5, (innerR - 1.5) * 2, (innerR - 1.5) * 2));
-
-        // 12 o'clock blued steel pointer marker on gear so rotation is unmistakably readable
-        GeneralPath ptr = new GeneralPath();
-        ptr.moveTo(cx, cy - outerR + 1.0);
-        ptr.lineTo(cx - 4.5, cy - innerR + 5.0);
-        ptr.lineTo(cx + 4.5, cy - innerR + 5.0);
-        ptr.closePath();
-        g.setColor(BLUED_STEEL);
-        g.fill(ptr);
-
-        // Central ruby jewel bearing
-        drawRubyBearing(g, cx, cy, 6.2f);
-        g.dispose();
-        return img;
-    }
-
-    // Flying 60-second Tourbillon Cage (134x134 symmetric around 67,67) — bound to value_type=154
-    static BufferedImage renderTourbillonCage() {
-        int sz = 134;
-        BufferedImage img = blank(sz, sz, true);
-        Graphics2D g = g2(img);
-        float cx = sz / 2f, cy = sz / 2f;
-
-        // Outer balance wheel ring (r=52)
-        g.setPaint(new LinearGradientPaint(10, 10, sz - 10, sz - 10, new float[]{0f, 0.5f, 1f}, new Color[]{ROSE_GOLD_LIGHT, ROSE_GOLD_DARK, ROSE_GOLD_LIGHT}));
-        g.setStroke(new BasicStroke(6.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.draw(new Ellipse2D.Double(cx - 52, cy - 52, 104, 104));
-
-        // 12 gold inertia timing screws around balance wheel
-        for (int i = 0; i < 12; i++) {
-            double rad = Math.toRadians(i * 30.0);
-            float sx = (float) (cx + 57.5 * Math.cos(rad));
-            float sy = (float) (cy + 57.5 * Math.sin(rad));
-            g.setColor(i == 9 ? BLUED_STEEL : ROSE_GOLD_LIGHT); // index 9 = 12 o'clock (-90°)
-            g.fill(new Ellipse2D.Double(sx - 2.3, sy - 2.3, 4.6, 4.6));
-        }
-
-        // Inner titanium cage ring (r=33)
-        g.setColor(STEEL_LIGHT);
-        g.setStroke(new BasicStroke(2.6f));
-        g.draw(new Ellipse2D.Double(cx - 33, cy - 33, 66, 66));
-
-        // 3 curved lyre-style brushed steel tourbillon bridges
-        for (int i = 0; i < 3; i++) {
-            double baseDeg = i * 120.0 - 90.0;
-            double r1 = 10.0, r2 = 52.0;
-            double a0 = Math.toRadians(baseDeg);
-            double aMid = Math.toRadians(baseDeg + 18.0);
-            GeneralPath arm = new GeneralPath();
-            arm.moveTo(cx + r1 * Math.cos(a0), cy + r1 * Math.sin(a0));
-            arm.quadTo(cx + 30.0 * Math.cos(aMid), cy + 30.0 * Math.sin(aMid), cx + r2 * Math.cos(a0), cy + r2 * Math.sin(a0));
-            g.setColor(STEEL_MID);
-            g.setStroke(new BasicStroke(6.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g.draw(arm);
-            g.setColor(STEEL_LIGHT);
-            g.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g.draw(arm);
-        }
-
-        // Delicate blued-steel second pointer spear pointing straight UP (12 o'clock)
-        GeneralPath spear = new GeneralPath();
-        spear.moveTo(cx, cy - 64);
-        spear.lineTo(cx - 4.8, cy - 49);
-        spear.lineTo(cx, cy - 53);
-        spear.lineTo(cx + 4.8, cy - 49);
-        spear.closePath();
-        g.setColor(BLUED_STEEL);
-        g.fill(spear);
-
-        // Micro gold satellite escape wheel accents
-        for (int i = 0; i < 3; i++) {
-            double rad = Math.toRadians(i * 120.0 - 30.0);
-            float sx = (float) (cx + 33 * Math.cos(rad));
-            float sy = (float) (cy + 33 * Math.sin(rad));
-            drawBluedScrew(g, sx, sy, 3.0f, i * 50.0);
-        }
-
-        // Center large ruby jewel bearing
-        drawRubyBearing(g, cx, cy, 8.2f);
-        g.dispose();
-        return img;
-    }
-
-    // Smoked translucent sapphire floating bridge ABOVE upper rotating gears and BELOW HH:MM digits (342x74)
-    static BufferedImage renderSapphireBridge() {
-        int bw = 342, bh = 74;
-        BufferedImage img = blank(bw, bh, true);
-        Graphics2D g = g2(img);
-
-        // Soft top/bottom drop shadow cast onto rotating gears beneath
-        g.setColor(new Color(0, 0, 0, 115));
-        g.fill(new RoundRectangle2D.Float(3, 5, bw - 6, bh - 5, 22, 22));
-
-        // Translucent smoked sapphire glass body so rotating rose-gold/steel gears subtly shine through!
-        g.setPaint(new LinearGradientPaint(0, 3, 0, bh - 5,
-            new float[]{0f, 0.45f, 1f},
-            new Color[]{new Color(0x28, 0x32, 0x48, 168), new Color(0x11, 0x15, 0x22, 178), new Color(0x0B, 0x0E, 0x16, 186)}));
-        g.fill(new RoundRectangle2D.Float(2, 2, bw - 4, bh - 8, 20, 20));
-
-        // Subtle glass specular sheen along top bevel
-        g.setClip(new RoundRectangle2D.Float(2, 2, bw - 4, bh - 8, 20, 20));
-        g.setPaint(new GradientPaint(0, 2, new Color(255, 255, 255, 34), 0, 26, new Color(255, 255, 255, 0)));
-        g.fillRect(2, 2, bw - 4, 26);
-        g.setClip(null);
-
-        // Rose gold beveled outer frame
-        g.setPaint(new LinearGradientPaint(0, 0, bw, bh, new float[]{0f, 0.5f, 1f}, new Color[]{ROSE_GOLD_LIGHT, ROSE_GOLD_DARK, ROSE_GOLD}));
-        g.setStroke(new BasicStroke(1.8f));
-        g.draw(new RoundRectangle2D.Float(2, 2, bw - 4, bh - 8, 20, 20));
-
-        // 4 corner blued-steel micro screws locking the bridge
-        drawBluedScrew(g, 18, 16, 4.0f, 35);
-        drawBluedScrew(g, bw - 18, 16, 4.0f, 125);
-        drawBluedScrew(g, 18, bh - 22, 4.0f, 70);
-        drawBluedScrew(g, bw - 18, bh - 22, 4.0f, 15);
-
-        g.dispose();
-        return img;
-    }
-
-    // 8-state lunar moonphase disc (64x64) inside night-sky sapphire window
-    static BufferedImage renderMoonPhase(int phase) {
-        int sz = 64;
-        BufferedImage img = blank(sz, sz, true);
-        Graphics2D g = g2(img);
-        float cx = 32f, cy = 32f;
-
-        // Deep starry sapphire disc
-        g.setPaint(new RadialGradientPaint(new Point2D.Float(cx, cy), 30f, new float[]{0f, 1f},
-            new Color[]{new Color(0x16, 0x22, 0x42), new Color(0x07, 0x0B, 0x16)}));
-        g.fill(new Ellipse2D.Double(2, 2, 60, 60));
-
-        // Tiny gold stars
-        g.setColor(new Color(0xF6, 0xD8, 0xAC, 185));
-        g.fill(new Ellipse2D.Double(14, 15, 2.0, 2.0));
-        g.fill(new Ellipse2D.Double(48, 18, 1.8, 1.8));
-        g.fill(new Ellipse2D.Double(16, 46, 1.6, 1.6));
-        g.fill(new Ellipse2D.Double(46, 44, 2.2, 2.2));
-
-        // Illuminated golden moon shape
-        float mr = 17f;
-        BufferedImage moonBuf = blank(sz, sz, true);
-        Graphics2D mg = g2(moonBuf);
-        mg.setPaint(new RadialGradientPaint(new Point2D.Float(cx - 5, cy - 5), mr * 1.4f, new float[]{0f, 1f},
-            new Color[]{new Color(0xFF, 0xF4, 0xD2), ROSE_GOLD}));
-        mg.fill(new Ellipse2D.Double(cx - mr, cy - mr, mr * 2, mr * 2));
-        // Subtle crater shading
-        mg.setColor(new Color(0xA6, 0x76, 0x42, 55));
-        mg.fill(new Ellipse2D.Double(cx - 6, cy - 8, 7, 7));
-        mg.fill(new Ellipse2D.Double(cx + 3, cy + 1, 8, 6));
-        mg.fill(new Ellipse2D.Double(cx - 9, cy + 5, 5, 5));
-
-        // Apply phase shadow mask
-        mg.setComposite(AlphaComposite.SrcAtop);
-        mg.setColor(new Color(0x0B, 0x10, 0x20, 235));
-        if (phase == 0) {
-            mg.fillRect(0, 0, sz, sz); // 新月
-        } else if (phase == 1) {
-            mg.fill(new Ellipse2D.Double(cx - mr - 7, cy - mr - 1, mr * 2 + 2, mr * 2 + 2));
-        } else if (phase == 2) {
-            mg.fillRect(0, 0, (int) cx, sz);
-        } else if (phase == 3) {
-            mg.fill(new Ellipse2D.Double(cx - mr - 18, cy - mr - 1, mr * 2, mr * 2 + 2));
-        } else if (phase == 5) {
-            mg.fill(new Ellipse2D.Double(cx + 18, cy - mr - 1, mr * 2, mr * 2 + 2));
-        } else if (phase == 6) {
-            mg.fillRect((int) cx, 0, (int) cx, sz);
-        } else if (phase == 7) {
-            mg.fill(new Ellipse2D.Double(cx - mr + 7, cy - mr - 1, mr * 2 + 2, mr * 2 + 2));
-        }
-        mg.dispose();
-        g.drawImage(moonBuf, 0, 0, null);
-
-        // Rose gold bezel ring
-        g.setColor(ROSE_GOLD);
-        g.setStroke(new BasicStroke(1.8f));
-        g.draw(new Ellipse2D.Double(2, 2, 60, 60));
-        g.dispose();
-        return img;
-    }
-
-    static BufferedImage renderWeatherSmall(int idx) {
+    // Minimal monochrome line-art weather icons (24x24) in champagne white
+    static BufferedImage renderMonoWeather(int idx) {
         BufferedImage img = blank(24, 24, true);
         Graphics2D g = g2(img);
-        boolean sunny = (idx == 0 || idx == 3 || idx == 4 || idx == 26);
         boolean night = (idx == 1 || idx == 2 || idx == 15 || idx == 20 || idx == 27);
+        boolean sunny = (idx == 0 || idx == 3 || idx == 4 || idx == 26);
+        boolean cloud = (idx >= 5 && idx <= 8) || idx == 16 || idx == 17 || idx == 18 || idx == 23 || idx == 24 || idx == 25;
         boolean rain = (idx >= 9 && idx <= 14) || idx == 21 || idx == 22;
-        if (sunny) {
-            g.setColor(ROSE_GOLD_LIGHT);
-            g.fill(new Ellipse2D.Double(7, 7, 10, 10));
-            g.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        boolean snow = (idx == 19 || idx == 20 || idx == 21 || idx == 22);
+        boolean thunder = (idx == 11 || idx == 12);
+
+        g.setStroke(new BasicStroke(1.3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        if (sunny || idx == 5 || idx == 6) {
+            float sx = sunny ? 12f : 9.5f, sy = sunny ? 12f : 9f, r = sunny ? 4.3f : 3.2f;
+            g.setColor(GOLD_HI);
+            g.draw(new Ellipse2D.Double(sx - r, sy - r, r * 2, r * 2));
             for (int i = 0; i < 8; i++) {
                 double a = Math.toRadians(i * 45);
-                g.draw(new Line2D.Double(12 + Math.cos(a) * 6.8, 12 + Math.sin(a) * 6.8, 12 + Math.cos(a) * 9.5, 12 + Math.sin(a) * 9.5));
+                g.draw(new Line2D.Double(sx + Math.cos(a) * (r + 2.0), sy + Math.sin(a) * (r + 2.0),
+                        sx + Math.cos(a) * (r + 3.8), sy + Math.sin(a) * (r + 3.8)));
             }
-        } else if (night && !rain) {
-            Area m = new Area(new Ellipse2D.Double(6, 5, 13, 13));
-            m.subtract(new Area(new Ellipse2D.Double(11, 3, 13, 13)));
-            g.setColor(STEEL_LIGHT);
+        } else if (night && !rain && !snow) {
+            Area m = new Area(new Ellipse2D.Double(6, 5.5, 12, 12));
+            m.subtract(new Area(new Ellipse2D.Double(10.5, 3.8, 11.5, 11.5)));
+            g.setColor(STEEL_HI);
             g.fill(m);
-        } else {
-            g.setColor(STEEL_LIGHT);
-            g.fill(new Ellipse2D.Double(3, 9, 9, 8));
-            g.fill(new Ellipse2D.Double(8, 5, 10, 10));
-            g.fill(new Ellipse2D.Double(14, 10, 7, 7));
-            g.fill(new RoundRectangle2D.Float(6, 13, 13, 4, 3, 3));
-            if (rain) {
-                g.setColor(BLUED_STEEL);
-                g.setStroke(new BasicStroke(1.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-                g.draw(new Line2D.Double(8, 19, 7, 23));
-                g.draw(new Line2D.Double(14, 19, 13, 23));
-            }
+        }
+        if (cloud || rain || snow || thunder) {
+            float cy = (rain || snow || thunder) ? 10.5f : 13.5f;
+            g.setColor(new Color(0x09, 0x0B, 0x0E, 210));
+            g.fill(new RoundRectangle2D.Float(5, cy - 1.5f, 14, 6.5f, 4, 4));
+            g.setColor(STEEL_HI);
+            g.draw(new Arc2D.Double(4.5, cy - 2, 7.5, 7, 90, 180, Arc2D.OPEN));
+            g.draw(new Arc2D.Double(8.5, cy - 5, 8, 8, 10, 160, Arc2D.OPEN));
+            g.draw(new Arc2D.Double(13.5, cy - 1.5, 6, 6.5, -90, 180, Arc2D.OPEN));
+            g.draw(new Line2D.Double(8, cy + 5, 16.5, cy + 5));
+        }
+        if (rain) {
+            g.setColor(GOLD);
+            g.draw(new Line2D.Double(8.5, 17, 7.3, 20.5));
+            g.draw(new Line2D.Double(12.5, 17, 11.3, 20.5));
+            g.draw(new Line2D.Double(16.5, 17, 15.3, 20.5));
+        }
+        if (snow) {
+            g.setColor(STEEL_HI);
+            g.fill(new Ellipse2D.Double(8, 17.5, 2.0, 2.0));
+            g.fill(new Ellipse2D.Double(12, 19.5, 2.0, 2.0));
+            g.fill(new Ellipse2D.Double(16, 17.5, 2.0, 2.0));
+        }
+        if (thunder) {
+            g.setColor(GOLD_HI);
+            g.draw(new Line2D.Double(13, 15.5, 10.8, 19));
+            g.draw(new Line2D.Double(10.8, 19, 13.5, 19));
+            g.draw(new Line2D.Double(13.5, 19, 11.2, 22.5));
         }
         g.dispose();
         return img;
     }
 
-    static void drawHeart(Graphics2D g, float cx, float cy, float s, Color color) {
-        g.setColor(color);
+    // Luxury geometric pearl-silver moonphase on deep midnight blue (zero crater/face illusion!)
+    static BufferedImage renderSilverMoon(int idx) {
+        int s = 28;
+        BufferedImage img = blank(s, s, true);
+        Graphics2D g = g2(img);
+        float c = s / 2f, r = 10.6f;
+
+        // Deep midnight enamel sky disc + 2 pinpoint gold stars
+        g.setColor(new Color(0x0D, 0x15, 0x28));
+        g.fill(new Ellipse2D.Double(c - r, c - r, r * 2, r * 2));
+        g.setColor(new Color(0xF0, 0xDF, 0xC0, 175));
+        g.fill(new Ellipse2D.Double(c - 5.2, c - 4.2, 1.3, 1.3));
+        g.fill(new Ellipse2D.Double(c + 3.6, c + 3.8, 1.1, 1.1));
+
+        // Pure smooth pearl-silver lunar phase (no blotches)
+        if (idx > 0) {
+            float mr = 6.8f;
+            Area moon = new Area(new Ellipse2D.Double(c - mr, c - mr, mr * 2, mr * 2));
+            if (idx == 1) {
+                moon.subtract(new Area(new Ellipse2D.Double(c - mr - mr * 0.52, c - mr, mr * 2, mr * 2)));
+            } else if (idx == 2) {
+                moon.intersect(new Area(new Rectangle2D.Double(c, c - mr, mr, mr * 2)));
+            } else if (idx == 3) {
+                Area add = new Area(new Rectangle2D.Double(c, c - mr, mr, mr * 2));
+                add.add(new Area(new Ellipse2D.Double(c - mr * 0.45, c - mr, mr * 0.9, mr * 2)));
+                moon.intersect(add);
+            } else if (idx == 5) {
+                Area add = new Area(new Rectangle2D.Double(c - mr, c - mr, mr, mr * 2));
+                add.add(new Area(new Ellipse2D.Double(c - mr * 0.45, c - mr, mr * 0.9, mr * 2)));
+                moon.intersect(add);
+            } else if (idx == 6) {
+                moon.intersect(new Area(new Rectangle2D.Double(c - mr, c - mr, mr, mr * 2)));
+            } else if (idx == 7) {
+                moon.subtract(new Area(new Ellipse2D.Double(c - mr + mr * 0.52, c - mr, mr * 2, mr * 2)));
+            }
+            g.setPaint(new LinearGradientPaint(c - mr, c - mr, c + mr, c + mr,
+                    new float[]{0f, 1f}, new Color[]{new Color(0xF6, 0xF3, 0xEC), new Color(0xCB, 0xC4, 0xB4)}));
+            g.fill(moon);
+        }
+
+        // Ultra-fine champagne rim
+        g.setColor(new Color(GOLD_MID.getRed(), GOLD_MID.getGreen(), GOLD_MID.getBlue(), 165));
+        g.setStroke(new BasicStroke(0.95f));
+        g.draw(new Ellipse2D.Double(c - r - 0.5, c - r - 0.5, (r + 0.5) * 2, (r + 0.5) * 2));
+        g.dispose();
+        return img;
+    }
+
+    static void drawTinyHeart(Graphics2D g, float cx, float cy, float s, Color c) {
+        g.setColor(c);
         GeneralPath h = new GeneralPath();
         h.moveTo(cx, cy + 0.85f * s);
         h.curveTo(cx - 1.08f * s, cy + 0.15f * s, cx - 1.15f * s, cy - 0.72f * s, cx - 0.52f * s, cy - 0.85f * s);
@@ -501,23 +275,175 @@ public class SkeletonTourbillonGenerator {
         g.fill(h);
     }
 
-    static void drawBaroIcon(Graphics2D g, float cx, float cy, Color color) {
-        g.setColor(color);
-        g.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.draw(new Ellipse2D.Double(cx - 6, cy - 6, 12, 12));
-        g.draw(new Line2D.Double(cx, cy, cx + 3.6, cy - 3.2));
-        g.fill(new Ellipse2D.Double(cx - 1.2, cy - 1.2, 2.4, 2.4));
+    static void drawTinyBattery(Graphics2D g, float cx, float cy, Color c) {
+        g.setColor(c);
+        g.setStroke(new BasicStroke(1.1f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(new RoundRectangle2D.Float(cx - 6.5f, cy - 3.2f, 11.5f, 6.4f, 1.8f, 1.8f));
+        g.fill(new RoundRectangle2D.Float(cx + 5.6f, cy - 1.4f, 1.5f, 2.8f, 0.7f, 0.7f));
+        g.fill(new RoundRectangle2D.Float(cx - 4.9f, cy - 1.7f, 6.8f, 3.4f, 0.8f, 0.8f));
     }
 
-    static void drawSubDialBase(Graphics2D g, int cx, int cy, int r) {
-        g.setColor(WELL_BG);
-        g.fill(new Ellipse2D.Double(cx - r - 2, cy - r - 2, (r + 2) * 2, (r + 2) * 2));
-        g.setColor(new Color(0x28, 0x2E, 0x3A));
-        g.setStroke(new BasicStroke(4.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.draw(new Ellipse2D.Double(cx - r, cy - r, r * 2, r * 2));
-        g.setColor(new Color(0x46, 0x4E, 0x60));
+    static void drawTinyStepMark(Graphics2D g, float cx, float cy, Color c) {
+        g.setColor(c);
+        g.setStroke(new BasicStroke(1.3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(new Line2D.Double(cx - 5.0, cy + 3.5, cx - 5.0, cy + 0.5));
+        g.draw(new Line2D.Double(cx - 1.5, cy + 3.5, cx - 1.5, cy - 2.0));
+        g.draw(new Line2D.Double(cx + 2.0, cy + 3.5, cx + 2.0, cy - 4.2));
+    }
+
+    static void drawRubyJewel(Graphics2D g, float cx, float cy, float r) {
+        // Brushed steel bevel collar + deep faceted ruby jewel
+        g.setColor(STEEL_DARK);
+        g.fill(new Ellipse2D.Double(cx - r - 1.6, cy - r - 1.6, (r + 1.6) * 2, (r + 1.6) * 2));
+        g.setColor(GOLD_MID);
+        g.setStroke(new BasicStroke(0.85f));
+        g.draw(new Ellipse2D.Double(cx - r - 1.1, cy - r - 1.1, (r + 1.1) * 2, (r + 1.1) * 2));
+        g.setPaint(new RadialGradientPaint(new Point2D.Float(cx - r * 0.35f, cy - r * 0.35f), r * 1.25f,
+                new float[]{0f, 0.55f, 1f},
+                new Color[]{RUBY_HI, RUBY_CORE, new Color(0x4E, 0x0A, 0x18)}));
+        g.fill(new Ellipse2D.Double(cx - r, cy - r, r * 2, r * 2));
+        g.setColor(new Color(255, 255, 255, 160));
+        g.fill(new Ellipse2D.Double(cx - r * 0.45, cy - r * 0.48, r * 0.42, r * 0.32));
+    }
+
+    // Fine precision Swiss gear (thin teeth, slender spokes, brushed metallic sheen)
+    static BufferedImage renderPrecisionGear(int size, int teeth, double rOuter, double rRoot, double rInner,
+                                             int spokes, Color hi, Color mid, Color dark, boolean goldAccent) {
+        BufferedImage img = blank(size, size, true);
+        Graphics2D g = g2(img);
+        double c = size / 2.0;
+
+        // 1. Fine involute-style tooth ring
+        GeneralPath gear = new GeneralPath();
+        int steps = teeth * 4;
+        for (int i = 0; i < steps; i++) {
+            double ang = (Math.PI * 2.0 * i) / steps - Math.PI / 2.0;
+            int phase = i % 4;
+            double r = (phase == 1 || phase == 2) ? rOuter : rRoot;
+            double px = c + Math.cos(ang) * r;
+            double py = c + Math.sin(ang) * r;
+            if (i == 0) gear.moveTo(px, py); else gear.lineTo(px, py);
+        }
+        gear.closePath();
+
+        // Subtract inner cutout
+        Area ring = new Area(gear);
+        ring.subtract(new Area(new Ellipse2D.Double(c - rInner, c - rInner, rInner * 2, rInner * 2)));
+        g.setPaint(new LinearGradientPaint(0, (float) (c - rOuter), size, (float) (c + rOuter),
+                new float[]{0f, 0.38f, 0.72f, 1f}, new Color[]{hi, mid, dark, mid}));
+        g.fill(ring);
+
+        // Inner bevel hairline
+        g.setColor(new Color(hi.getRed(), hi.getGreen(), hi.getBlue(), 140));
         g.setStroke(new BasicStroke(0.9f));
-        g.draw(new Ellipse2D.Double(cx - r - 3.5, cy - r - 3.5, (r + 3.5) * 2, (r + 3.5) * 2));
+        g.draw(new Ellipse2D.Double(c - rInner, c - rInner, rInner * 2, rInner * 2));
+        g.setColor(new Color(0, 0, 0, 90));
+        g.draw(new Ellipse2D.Double(c - rRoot + 0.8, c - rRoot + 0.8, (rRoot - 0.8) * 2, (rRoot - 0.8) * 2));
+
+        // 2. Slender tapered radial spokes
+        for (int s = 0; s < spokes; s++) {
+            double a = (Math.PI * 2.0 * s) / spokes - Math.PI / 2.0;
+            double perp = a + Math.PI / 2.0;
+            double w1 = 2.6, w2 = 1.4;
+            double r0 = 7.0, r1 = rInner + 1.0;
+            GeneralPath sp = new GeneralPath();
+            sp.moveTo(c + Math.cos(a) * r0 + Math.cos(perp) * w1, c + Math.sin(a) * r0 + Math.sin(perp) * w1);
+            sp.lineTo(c + Math.cos(a) * r1 + Math.cos(perp) * w2, c + Math.sin(a) * r1 + Math.sin(perp) * w2);
+            sp.lineTo(c + Math.cos(a) * r1 - Math.cos(perp) * w2, c + Math.sin(a) * r1 - Math.sin(perp) * w2);
+            sp.lineTo(c + Math.cos(a) * r0 - Math.cos(perp) * w1, c + Math.sin(a) * r0 - Math.sin(perp) * w1);
+            sp.closePath();
+            g.setPaint(new GradientPaint((float) (c + Math.cos(a) * r0), (float) (c + Math.sin(a) * r0), mid,
+                    (float) (c + Math.cos(a) * r1), (float) (c + Math.sin(a) * r1), hi));
+            g.fill(sp);
+            // Tiny blued/gold pointer marker along spoke 0 (top) so rotation reads naturally
+            if (s == 0) {
+                g.setColor(goldAccent ? GOLD_HI : BLUED_STEEL);
+                g.setStroke(new BasicStroke(1.3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g.draw(new Line2D.Double(c + Math.cos(a) * (rInner - 10), c + Math.sin(a) * (rInner - 10),
+                        c + Math.cos(a) * (rOuter - 1.5), c + Math.sin(a) * (rOuter - 1.5)));
+            }
+        }
+
+        // 3. Slender central collet + tiny jewel eye
+        g.setColor(mid);
+        g.fill(new Ellipse2D.Double(c - 8.5, c - 8.5, 17, 17));
+        g.setColor(hi);
+        g.setStroke(new BasicStroke(0.8f));
+        g.draw(new Ellipse2D.Double(c - 8.5, c - 8.5, 17, 17));
+        drawRubyJewel(g, (float) c, (float) c, 2.8f);
+
+        g.dispose();
+        return img;
+    }
+
+    // 6 o'clock Flying Tourbillon cage (136x136, rotating 1 rev/min via value_type=154)
+    static BufferedImage renderTourbillonCage() {
+        int s = 136;
+        BufferedImage img = blank(s, s, true);
+        Graphics2D g = g2(img);
+        double c = s / 2.0;
+
+        // 1. Delicate gold balance wheel rim with 12 micro inertia poising weights
+        double rBal = 47.0;
+        g.setStroke(new BasicStroke(2.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setPaint(new LinearGradientPaint(0, (float) (c - rBal), s, (float) (c + rBal),
+                new float[]{0f, 0.5f, 1f}, new Color[]{GOLD_HI, GOLD, GOLD_DARK}));
+        g.draw(new Ellipse2D.Double(c - rBal, c - rBal, rBal * 2, rBal * 2));
+        for (int i = 0; i < 12; i++) {
+            double a = Math.toRadians(i * 30.0);
+            double wx = c + Math.cos(a) * (rBal + 3.2);
+            double wy = c + Math.sin(a) * (rBal + 3.2);
+            g.setColor(GOLD_HI);
+            g.fill(new Ellipse2D.Double(wx - 1.3, wy - 1.3, 2.6, 2.6));
+        }
+
+        // 2. Ultra-slender outer titanium carriage ring
+        double rCar = 56.5;
+        g.setStroke(new BasicStroke(1.2f));
+        g.setColor(new Color(STEEL.getRed(), STEEL.getGreen(), STEEL.getBlue(), 185));
+        g.draw(new Ellipse2D.Double(c - rCar, c - rCar, rCar * 2, rCar * 2));
+
+        // 3. Swiss Lyre-inspired 3-arm flying bridge (refined tapering curves, no spinner blobs!)
+        for (int i = 0; i < 3; i++) {
+            double a = Math.toRadians(i * 120.0 - 90.0);
+            AffineTransform old = g.getTransform();
+            g.rotate(a, c, c);
+            GeneralPath arm = new GeneralPath();
+            arm.moveTo(c + 9.0, c - 2.3);
+            arm.curveTo(c + 24.0, c - 5.2, c + 39.0, c - 2.6, c + 55.8, c - 1.1);
+            arm.lineTo(c + 55.8, c + 1.1);
+            arm.curveTo(c + 39.0, c + 2.6, c + 24.0, c + 5.2, c + 9.0, c + 2.3);
+            arm.closePath();
+            g.setPaint(new GradientPaint((float) (c + 8), (float) c, STEEL_HI, (float) (c + 56), (float) c, STEEL_MID));
+            g.fill(arm);
+            g.setColor(new Color(0, 0, 0, 75));
+            g.setStroke(new BasicStroke(0.6f));
+            g.draw(arm);
+            // Tiny polished gold screw on each arm
+            g.setColor(GOLD_HI);
+            g.fill(new Ellipse2D.Double(c + 28.0 - 1.5, c - 1.5, 3.0, 3.0));
+            g.setTransform(old);
+        }
+
+        // 4. Fine blued-steel seconds pointer tip at 12 o'clock (0 deg)
+        GeneralPath ptr = new GeneralPath();
+        ptr.moveTo(c, c - 64.0);
+        ptr.lineTo(c + 2.3, c - 53.0);
+        ptr.lineTo(c - 2.3, c - 53.0);
+        ptr.closePath();
+        g.setColor(BLUED_STEEL);
+        g.fill(ptr);
+
+        // 5. Delicate center collet + micro ruby jewel
+        g.setColor(STEEL_HI);
+        g.fill(new Ellipse2D.Double(c - 9.0, c - 9.0, 18, 18));
+        g.setColor(STEEL_DARK);
+        g.setStroke(new BasicStroke(0.8f));
+        g.draw(new Ellipse2D.Double(c - 9.0, c - 9.0, 18, 18));
+        drawRubyJewel(g, (float) c, (float) c, 3.2f);
+
+        g.dispose();
+        return img;
     }
 
     static BufferedImage renderActiveBackground() {
@@ -526,92 +452,123 @@ public class SkeletonTourbillonGenerator {
         g.setColor(PURE_BLACK);
         g.fillRect(0, 0, W, H);
 
-        // 1. Main titanium chassis plate with Geneva stripes (Côtes de Genève)
-        Shape plate = new RoundRectangle2D.Double(14, 14, 382, 474, 96, 96);
-        g.setPaint(new LinearGradientPaint(0, 14, 0, 488, new float[]{0f, 0.5f, 1f}, new Color[]{PLATE_TOP, new Color(0x16, 0x1A, 0x23), PLATE_BOT}));
-        g.fill(plate);
+        // 1. Deep openworked circular movement cavity (no outer rectangular frame, no screws!)
+        double rDial = 188.0;
+        Shape dialClip = new Ellipse2D.Double(CX - rDial, CY - rDial, rDial * 2, rDial * 2);
+        Shape oldClip = g.getClip();
+        g.setClip(dialClip);
+        g.setPaint(new RadialGradientPaint(new Point2D.Float(CX, CY - 20), (float) rDial,
+                new float[]{0f, 0.72f, 1f},
+                new Color[]{CAVITY_MID, CAVITY_DARK, new Color(0x04, 0x05, 0x07)}));
+        g.fillRect(0, 0, W, H);
 
-        g.setClip(plate);
-        for (int x = 14; x < 396; x += 28) {
-            g.setPaint(new GradientPaint(x, 0, new Color(255, 255, 255, 11), x + 14, 0, new Color(0, 0, 0, 14), true));
-            g.fillRect(x, 14, 28, 474);
-            g.setColor(new Color(255, 255, 255, 8));
-            g.drawLine(x, 14, x, 488);
-        }
-        g.setClip(null);
-
-        // Outer rose-gold-tinted beveled frame
-        g.setColor(PLATE_RIM);
-        g.setStroke(new BasicStroke(2.2f));
-        g.draw(plate);
-        g.setColor(new Color(0xE6, 0xB9, 0x80, 90));
-        g.setStroke(new BasicStroke(1.0f));
-        g.draw(new RoundRectangle2D.Double(20, 20, 370, 462, 88, 88));
-
-        // Corner chassis blued-steel screws
-        drawBluedScrew(g, 52, 444, 4.2f, 25);
-        drawBluedScrew(g, 358, 444, 4.2f, 115);
-
-        // 2. Recessed dark cavities for upper left & right rotating gears (with subtle concentric engine-turned circles)
-        for (int[] c : new int[][]{{LG_CX, LG_CY}, {RG_CX, RG_CY}}) {
-            g.setColor(WELL_BG);
-            g.fill(new Ellipse2D.Double(c[0] - 58, c[1] - 58, 116, 116));
-            g.setColor(new Color(0x28, 0x2F, 0x3F));
-            g.setStroke(new BasicStroke(1.0f));
-            g.draw(new Ellipse2D.Double(c[0] - 34, c[1] - 34, 68, 68));
-            g.draw(new Ellipse2D.Double(c[0] - 20, c[1] - 20, 40, 40));
-            g.setColor(new Color(0x38, 0x3F, 0x4E));
-            g.setStroke(new BasicStroke(1.5f));
-            g.draw(new Ellipse2D.Double(c[0] - 58, c[1] - 58, 116, 116));
+        // Subtle perlage / circular graining hairlines inside dark cavity
+        g.setColor(new Color(0xFF, 0xFF, 0xFF, 7));
+        g.setStroke(new BasicStroke(0.8f));
+        for (int r = 42; r < 186; r += 18) {
+            g.draw(new Ellipse2D.Double(CX - r, CY - r, r * 2, r * 2));
         }
 
-        // 3. Top-right barometer static label
-        drawBaroIcon(g, 288, 48, ROSE_GOLD);
-        drawCenteredText(g, "hPa", fontNumSemi.deriveFont(Font.PLAIN, 12f), MUTED_GRAY, 354, 72);
-
-        // 4. Tourbillon deep well (cx=205, cy=352, r=70) + golden Archimedean hairspring + 60 micro ticks
-        g.setColor(WELL_BG);
-        g.fill(new Ellipse2D.Double(TB_CX - 70, TB_CY - 70, 140, 140));
-        g.setColor(new Color(0xE6, 0xB9, 0x80, 110));
-        g.setStroke(new BasicStroke(1.2f));
-        for (double theta = 0.2; theta < 24.0; theta += 0.14) {
-            double r = 6.0 + theta * 1.45;
-            double x1 = TB_CX + r * Math.cos(theta);
-            double y1 = TB_CY + r * Math.sin(theta);
-            double r2 = 6.0 + (theta + 0.14) * 1.45;
-            double x2 = TB_CX + r2 * Math.cos(theta + 0.14);
-            double y2 = TB_CY + r2 * Math.sin(theta + 0.14);
-            g.draw(new Line2D.Double(x1, y1, x2, y2));
+        // Brushed movement skeleton bridges anchoring both wheels to the mainplate
+        g.setStroke(new BasicStroke(12f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setColor(new Color(0x16, 0x1A, 0x22));
+        g.draw(new Line2D.Double(52, 256, HR_WHEEL_X, HR_WHEEL_Y));
+        g.draw(new Line2D.Double(HR_WHEEL_X, HR_WHEEL_Y, MIN_WHEEL_X, MIN_WHEEL_Y));
+        g.draw(new Line2D.Double(MIN_WHEEL_X, MIN_WHEEL_Y, 362, 166));
+        g.setStroke(new BasicStroke(0.8f));
+        g.setColor(new Color(0x38, 0x3F, 0x4C, 130));
+        g.draw(new Line2D.Double(56, 249, HR_WHEEL_X - 2, HR_WHEEL_Y - 6));
+        g.draw(new Line2D.Double(MIN_WHEEL_X + 2, MIN_WHEEL_Y - 6, 358, 159));
+        // Tiny slotted gold bridge screws
+        for (int[] sc : new int[][]{{74, 248}, {340, 174}}) {
+            g.setColor(GOLD_MID);
+            g.fill(new Ellipse2D.Double(sc[0] - 2.6, sc[1] - 2.6, 5.2, 5.2));
+            g.setColor(new Color(0x12, 0x14, 0x18));
+            g.setStroke(new BasicStroke(0.8f));
+            g.draw(new Line2D.Double(sc[0] - 2.0, sc[1] - 1.2, sc[0] + 2.0, sc[1] + 1.2));
         }
-        // Outer seconds track ticks around tourbillon well
+
+        // Recessed gear well shadows for subtle 3D depth
+        g.setColor(new Color(0, 0, 0, 145));
+        g.fill(new Ellipse2D.Double(MIN_WHEEL_X - 64, MIN_WHEEL_Y - 64, 128, 128));
+        g.fill(new Ellipse2D.Double(HR_WHEEL_X - 52, HR_WHEEL_Y - 52, 104, 104));
+
+        // 6 o'clock recessed tourbillon aperture + 4.5-turn Archimedes hairspring + 60-tick ring
+        g.setColor(new Color(0x05, 0x06, 0x09));
+        g.fill(new Ellipse2D.Double(TOURB_X - 66, TOURB_Y - 66, 132, 132));
+        g.setColor(new Color(GOLD_MID.getRed(), GOLD_MID.getGreen(), GOLD_MID.getBlue(), 85));
+        g.setStroke(new BasicStroke(0.9f));
+        g.draw(new Ellipse2D.Double(TOURB_X - 66, TOURB_Y - 66, 132, 132));
+
+        // Hairline 60-second scale around tourbillon window
         for (int i = 0; i < 60; i++) {
-            double rad = Math.toRadians(i * 6.0 - 90.0);
+            double a = Math.toRadians(i * 6.0 - 90.0);
             boolean major = (i % 5 == 0);
-            double r1 = major ? 69.0 : 71.0;
-            double r2 = 75.5;
-            g.setColor(i == 0 ? BLUED_STEEL : (major ? ROSE_GOLD : STEEL_DARK));
-            g.setStroke(new BasicStroke(major ? 2.0f : 1.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g.draw(new Line2D.Double(TB_CX + r1 * Math.cos(rad), TB_CY + r1 * Math.sin(rad),
-                                     TB_CX + r2 * Math.cos(rad), TB_CY + r2 * Math.sin(rad)));
+            double r0 = major ? 58.0 : 61.0, r1 = 64.5;
+            g.setColor(major ? GOLD : new Color(0x4E, 0x55, 0x62));
+            g.setStroke(new BasicStroke(major ? 1.1f : 0.7f));
+            g.draw(new Line2D.Double(TOURB_X + Math.cos(a) * r0, TOURB_Y + Math.sin(a) * r0,
+                    TOURB_X + Math.cos(a) * r1, TOURB_Y + Math.sin(a) * r1));
         }
 
-        // 5. Four symmetrical Swiss sub-dials (left x=80, right x=330; upper y=318, lower y=388)
-        drawSubDialBase(g, 80, 318, 26);   // HR
-        drawSubDialBase(g, 80, 388, 26);   // Power reserve (Battery)
-        drawSubDialBase(g, 330, 318, 26);  // Steps
-        drawSubDialBase(g, 330, 388, 26);  // Weather
+        // Delicate 4.5-turn blued-steel gradient hairspring underneath the flying cage
+        for (int k = 0; k < 180; k++) {
+            double t0 = k / 180.0, t1 = (k + 1) / 180.0;
+            double a0 = t0 * Math.PI * 2.0 * 4.5, a1 = t1 * Math.PI * 2.0 * 4.5;
+            double r0 = 7.5 + t0 * 28.5, r1 = 7.5 + t1 * 28.5;
+            int alpha = (int) (35 + t0 * 65);
+            g.setColor(new Color(0x52, 0x7A, 0xB0, alpha));
+            g.setStroke(new BasicStroke(1.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.draw(new Line2D.Double(TOURB_X + Math.cos(a0) * r0, TOURB_Y + Math.sin(a0) * r0,
+                    TOURB_X + Math.cos(a1) * r1, TOURB_Y + Math.sin(a1) * r1));
+        }
 
-        drawHeart(g, 80, 307, 4.6f, RUBY);
-        drawCenteredText(g, "PWR", fontNumBold.deriveFont(Font.BOLD, 9.0f), SUB_GREEN, 80, 377);
-        drawCenteredText(g, "步", fontCnBold.deriveFont(Font.BOLD, 9.5f), ROSE_GOLD, 330, 307);
+        // Soft feathered horizontal smoked-sapphire band behind floating time (eliminates gear interference, no hard plate/screws)
+        g.setPaint(new LinearGradientPaint(0, 140, 0, 244,
+                new float[]{0f, 0.25f, 0.75f, 1f},
+                new Color[]{new Color(0, 0, 0, 0), new Color(4, 5, 8, 195), new Color(4, 5, 8, 195), new Color(0, 0, 0, 0)}));
+        g.fillRect(0, 140, W, 104);
+        g.setClip(oldClip);
 
-        // 6. Bottom engraved signature plaque for calories
-        g.setColor(new Color(0x0D, 0x10, 0x16));
-        g.fill(new RoundRectangle2D.Float(134, 439, 142, 26, 13, 13));
-        g.setColor(new Color(0xE6, 0xB9, 0x80, 120));
-        g.setStroke(new BasicStroke(1.0f));
-        g.draw(new RoundRectangle2D.Float(134, 439, 142, 26, 13, 13));
-        drawCenteredText(g, "kcal", fontNumSemi.deriveFont(Font.PLAIN, 12f), ROSE_GOLD, 224, 452);
+        // 2. Single ultra-refined circular chapter ring + 60 hairline ticks
+        g.setColor(new Color(GOLD_DARK.getRed(), GOLD_DARK.getGreen(), GOLD_DARK.getBlue(), 150));
+        g.setStroke(new BasicStroke(1.1f));
+        g.draw(dialClip);
+        for (int i = 0; i < 60; i++) {
+            double a = Math.toRadians(i * 6.0 - 90.0);
+            boolean hour = (i % 5 == 0);
+            if (i == 0) {
+                // Double baton index at 12 o'clock
+                for (double off : new double[]{-3.0, 3.0}) {
+                    double b = Math.toRadians(-90.0 + off * 0.45);
+                    g.setColor(GOLD_HI);
+                    g.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                    g.draw(new Line2D.Double(CX + Math.cos(b) * 172, CY + Math.sin(b) * 172,
+                            CX + Math.cos(b) * 185, CY + Math.sin(b) * 185));
+                }
+            } else if (hour) {
+                g.setColor(GOLD);
+                g.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g.draw(new Line2D.Double(CX + Math.cos(a) * 174, CY + Math.sin(a) * 174,
+                        CX + Math.cos(a) * 185, CY + Math.sin(a) * 185));
+            } else {
+                g.setColor(new Color(0x46, 0x4A, 0x54));
+                g.setStroke(new BasicStroke(0.8f));
+                g.draw(new Line2D.Double(CX + Math.cos(a) * 179, CY + Math.sin(a) * 179,
+                        CX + Math.cos(a) * 185, CY + Math.sin(a) * 185));
+            }
+        }
+
+        // 3. Minimal corner dark arc tracks with subtle range ticks (pulled inside Fit 6 safe zone)
+        g.setStroke(new BasicStroke(2.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setColor(new Color(0x26, 0x29, 0x31));
+        g.draw(new Arc2D.Double(CX - 196, CY - 196, 392, 392, 198, 36, Arc2D.OPEN));
+        g.draw(new Arc2D.Double(CX - 196, CY - 196, 392, 392, -54, 36, Arc2D.OPEN));
+
+        // Cohesive champagne-gold tiny corner glyphs (aligned strictly above their numeric centers)
+        drawTinyHeart(g, 52, 412, 5.0f, CORNER_ICON);
+        drawTinyBattery(g, 358, 412, CORNER_ICON);
+        drawTinyStepMark(g, 178, 460, CORNER_ICON);
 
         g.dispose();
         return img;
@@ -622,91 +579,84 @@ public class SkeletonTourbillonGenerator {
         Graphics2D g = g2(img);
         g.setColor(PURE_BLACK);
         g.fillRect(0, 0, W, H);
-        // Minimal 3-arm curved flying tourbillon cage wireframe (consistent with main dial!)
-        g.setColor(AOD_GOLD_DIM);
-        g.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.draw(new Ellipse2D.Double(TB_CX - 42, TB_CY - 42, 84, 84));
-        g.draw(new Ellipse2D.Double(TB_CX - 11, TB_CY - 11, 22, 22));
-        for (int i = 0; i < 3; i++) {
-            double baseDeg = i * 120.0 - 90.0;
-            double a0 = Math.toRadians(baseDeg);
-            double aMid = Math.toRadians(baseDeg + 20.0);
-            GeneralPath arm = new GeneralPath();
-            arm.moveTo(TB_CX + 11.0 * Math.cos(a0), TB_CY + 11.0 * Math.sin(a0));
-            arm.quadTo(TB_CX + 26.0 * Math.cos(aMid), TB_CY + 26.0 * Math.sin(aMid), TB_CX + 42.0 * Math.cos(a0), TB_CY + 42.0 * Math.sin(a0));
-            g.draw(arm);
+        // 12 champagne hour indices (brighter cardinal 12/3/6/9)
+        for (int i = 0; i < 12; i++) {
+            boolean cardinal = (i % 3 == 0);
+            double a = Math.toRadians(i * 30.0 - 90.0);
+            g.setColor(cardinal ? GOLD_AOD : GOLD_AOD_DIM);
+            g.setStroke(new BasicStroke(cardinal ? 1.8f : 1.1f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.draw(new Line2D.Double(CX + Math.cos(a) * (cardinal ? 172 : 177), CY + Math.sin(a) * (cardinal ? 172 : 177),
+                    CX + Math.cos(a) * 185, CY + Math.sin(a) * 185));
         }
-        g.draw(new Line2D.Double(94, 248, 316, 248));
+        // Subtle 6 o'clock tourbillon silhouette (18% opacity 3-arm bridge + ring, never empty circle)
+        g.setColor(new Color(0x4E, 0x41, 0x2D));
+        g.setStroke(new BasicStroke(1.0f));
+        g.draw(new Ellipse2D.Double(TOURB_X - 54, TOURB_Y - 54, 108, 108));
+        g.setColor(new Color(0x36, 0x2D, 0x1F));
+        g.draw(new Ellipse2D.Double(TOURB_X - 42, TOURB_Y - 42, 84, 84));
+        for (int i = 0; i < 3; i++) {
+            double a = Math.toRadians(i * 120.0 - 90.0);
+            g.draw(new Line2D.Double(TOURB_X + Math.cos(a) * 8, TOURB_Y + Math.sin(a) * 8,
+                    TOURB_X + Math.cos(a) * 53, TOURB_Y + Math.sin(a) * 53));
+        }
+        g.fill(new Ellipse2D.Double(TOURB_X - 4, TOURB_Y - 4, 8, 8));
         g.dispose();
         return img;
     }
 
-    static void drawRotatedCenter(Graphics2D g, BufferedImage img, int cx, int cy, double clockDeg) {
-        AffineTransform old = g.getTransform();
-        g.translate(cx, cy);
-        g.rotate(Math.toRadians(clockDeg));
-        g.drawImage(img, -img.getWidth() / 2, -img.getHeight() / 2, null);
-        g.setTransform(old);
-    }
-
-    static BufferedImage renderPreviewActive(BufferedImage bg, BufferedImage leftGear, BufferedImage rightGear, BufferedImage tourbillon, BufferedImage bridge, BufferedImage moon4) {
+    static BufferedImage renderPreviewActive(BufferedImage bg, BufferedImage hrGear, BufferedImage minGear, BufferedImage cage) {
         BufferedImage p = blank(W, H, false);
         Graphics2D g = g2(p);
         g.drawImage(bg, 0, 0, null);
 
-        // Top moonphase window
-        g.drawImage(moon4, 173, 66, null);
+        // Rotate gears to aesthetic 10:09:38 pose
+        AffineTransform old = g.getTransform();
+        g.rotate(Math.toRadians(304.5), HR_WHEEL_X, HR_WHEEL_Y);
+        g.drawImage(hrGear, HR_WHEEL_X - hrGear.getWidth() / 2, HR_WHEEL_Y - hrGear.getHeight() / 2, null);
+        g.setTransform(old);
 
-        // Top-left date + ruby unread dot
-        drawCenteredText(g, "周六", fontCnBold.deriveFont(Font.BOLD, 16f), ROSE_GOLD, 62, 44);
-        g.setColor(RUBY);
-        g.fill(new Ellipse2D.Double(92, 39, 9, 9));
-        drawCenteredText(g, "12/26", fontNumSemi.deriveFont(Font.PLAIN, 16f), IVORY, 62, 72);
+        g.rotate(Math.toRadians(54.0), MIN_WHEEL_X, MIN_WHEEL_Y);
+        g.drawImage(minGear, MIN_WHEEL_X - minGear.getWidth() / 2, MIN_WHEEL_Y - minGear.getHeight() / 2, null);
+        g.setTransform(old);
 
-        // Top-right barometer value
-        g.setFont(fontNumBold.deriveFont(Font.BOLD, 18f));
-        g.setColor(IVORY);
-        FontMetrics fm = g.getFontMetrics();
-        g.drawString("1013", 364 - fm.stringWidth("1013"), 37 + fm.getAscent());
+        g.rotate(Math.toRadians(228.0), TOURB_X, TOURB_Y);
+        g.drawImage(cage, TOURB_X - cage.getWidth() / 2, TOURB_Y - cage.getHeight() / 2, null);
+        g.setTransform(old);
 
-        // Sub-dial live progress arcs & values
-        g.setStroke(new BasicStroke(4.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.setColor(RUBY);
-        g.draw(new Arc2D.Double(80 - 26, 318 - 26, 52, 52, 90, -210, Arc2D.OPEN));
-        drawCenteredText(g, "74", fontNumBold.deriveFont(Font.BOLD, 15f), IVORY, 80, 325);
+        // 12 o'clock luxury pearl-silver moonphase on midnight blue
+        g.drawImage(renderSilverMoon(3), MOON_X - 14, MOON_Y - 14, null);
 
-        g.setColor(SUB_GREEN);
-        g.draw(new Arc2D.Double(80 - 26, 388 - 26, 52, 52, 90, -295, Arc2D.OPEN));
-        drawCenteredText(g, "82", fontNumBold.deriveFont(Font.BOLD, 15f), IVORY, 80, 395);
+        // Elliptical radial feathered smoked-sapphire halo (never clips outer champagne ring!)
+        g.setPaint(new RadialGradientPaint(
+                new Rectangle2D.Float(CX - 130, 140, 260, 106),
+                new float[]{0f, 0.58f, 1f},
+                new Color[]{new Color(4, 5, 8, 210), new Color(4, 5, 8, 125), new Color(4, 5, 8, 0)},
+                MultipleGradientPaint.CycleMethod.NO_CYCLE));
+        g.fill(new Ellipse2D.Double(CX - 130, 140, 260, 106));
 
-        g.setColor(ROSE_GOLD);
-        g.draw(new Arc2D.Double(330 - 26, 318 - 26, 52, 52, 90, -260, Arc2D.OPEN));
-        drawCenteredText(g, "8420", fontNumBold.deriveFont(Font.BOLD, 12.5f), IVORY, 330, 325);
+        // Floating warm-platinum time 10:09 (crisp horological Medium weight)
+        Font tFont = fontMed.deriveFont(Font.PLAIN, 62f);
+        g.drawImage(renderFloatingDigit("1", tFont, new Color(0xFA, 0xF7, 0xF0), new Color(0xE4, 0xDF, 0xD6), 42, 68, true), 111, 158, null);
+        g.drawImage(renderFloatingDigit("0", tFont, new Color(0xFA, 0xF7, 0xF0), new Color(0xE4, 0xDF, 0xD6), 42, 68, true), 152, 158, null);
+        g.drawImage(renderFloatingColon(18, 68, GOLD_HI, true), 196, 158, null);
+        g.drawImage(renderFloatingDigit("0", tFont, new Color(0xFA, 0xF7, 0xF0), new Color(0xE4, 0xDF, 0xD6), 42, 68, true), 216, 158, null);
+        g.drawImage(renderFloatingDigit("9", tFont, new Color(0xFA, 0xF7, 0xF0), new Color(0xE4, 0xDF, 0xD6), 42, 68, true), 257, 158, null);
 
-        g.drawImage(renderWeatherSmall(0), 318, 368, null);
-        g.setFont(fontNumBold.deriveFont(Font.BOLD, 14f));
-        g.setColor(IVORY);
-        fm = g.getFontMetrics();
-        g.drawString("22", 336 - fm.stringWidth("22"), 391 + fm.getAscent());
-        g.drawString("°", 337, 391 + fm.getAscent());
+        // Corner subtle info (pulled inward inside Fit 6 safe zone, unified warm silver + champagne)
+        drawCentered(g, "周日 12/27", fontLight.deriveFont(Font.PLAIN, 16.5f), CORNER_TEXT, 82, 42);
+        g.drawImage(renderMonoWeather(0), 302, 30, null);
+        drawCentered(g, "18°", fontLight.deriveFont(Font.PLAIN, 17.5f), CORNER_TEXT, 348, 42);
 
-        // Bottom signature plaque calories
-        g.setFont(fontNumBold.deriveFont(Font.BOLD, 15f));
-        g.setColor(IVORY);
-        fm = g.getFontMetrics();
-        g.drawString("386", 206 - fm.stringWidth("386"), 441 + fm.getAscent());
+        // Corner thin arcs (HR 157, Battery 163)
+        g.setStroke(new BasicStroke(2.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setColor(GOLD_MID);
+        g.draw(new Arc2D.Double(CX - 196, CY - 196, 392, 392, 198, 22, Arc2D.OPEN));
+        g.setColor(GOLD);
+        g.draw(new Arc2D.Double(CX - 196, CY - 196, 392, 392, -54, 29, Arc2D.OPEN));
 
-        // 3D Z-order: 3 rotating gears/tourbillon -> translucent smoked sapphire bridge -> sculpted HH:MM digits
-        drawRotatedCenter(g, leftGear, LG_CX, LG_CY, 54.0);
-        drawRotatedCenter(g, rightGear, RG_CX, RG_CY, 304.0);
-        drawRotatedCenter(g, tourbillon, TB_CX, TB_CY, 192.0);
-        g.drawImage(bridge, 34, 196, null);
-
-        g.drawImage(renderRoundedDigit(1, 46, 50, 0.92f, 2.8f, IVORY, false), 98, 206, null);
-        g.drawImage(renderRoundedDigit(0, 46, 50, 0.92f, 2.8f, IVORY, false), 146, 206, null);
-        g.drawImage(renderColon(16, 50, 8.0f, ROSE_GOLD, false), 196, 206, null);
-        g.drawImage(renderRoundedDigit(0, 46, 50, 0.92f, 2.8f, IVORY, false), 216, 206, null);
-        g.drawImage(renderRoundedDigit(9, 46, 50, 0.92f, 2.8f, IVORY, false), 264, 206, null);
+        drawCentered(g, "74", fontLight.deriveFont(Font.PLAIN, 16.5f), CORNER_TEXT, 52, 434);
+        drawCentered(g, "84%", fontLight.deriveFont(Font.PLAIN, 16.5f), CORNER_TEXT, 358, 434);
+        drawCentered(g, "8420", fontLight.deriveFont(Font.PLAIN, 16f), CORNER_TEXT, 212, 460);
 
         g.dispose();
         return p;
@@ -716,25 +666,25 @@ public class SkeletonTourbillonGenerator {
         BufferedImage p = blank(W, H, false);
         Graphics2D g = g2(p);
         g.drawImage(aodBg, 0, 0, null);
-        g.drawImage(renderRoundedDigit(1, 58, 88, 0.88f, 1.8f, AOD_GOLD, true), 76, 152, null);
-        g.drawImage(renderRoundedDigit(0, 58, 88, 0.88f, 1.8f, AOD_GOLD, true), 136, 152, null);
-        g.drawImage(renderColon(18, 88, 7.5f, AOD_GOLD, true), 196, 152, null);
-        g.drawImage(renderRoundedDigit(0, 58, 88, 0.88f, 1.8f, AOD_GOLD, true), 216, 152, null);
-        g.drawImage(renderRoundedDigit(9, 58, 88, 0.88f, 1.8f, AOD_GOLD, true), 276, 152, null);
-        drawCenteredText(g, "12/26 周六", fontCnLight.deriveFont(Font.PLAIN, 18f), AOD_GOLD_DIM, CX, 274);
+        Font aFont = fontLight.deriveFont(Font.PLAIN, 62f);
+        g.drawImage(renderFloatingDigit("1", aFont, GOLD_HI, GOLD_AOD, 42, 68, false), 111, 158, null);
+        g.drawImage(renderFloatingDigit("0", aFont, GOLD_HI, GOLD_AOD, 42, 68, false), 152, 158, null);
+        g.drawImage(renderFloatingColon(18, 68, GOLD_AOD, false), 196, 158, null);
+        g.drawImage(renderFloatingDigit("0", aFont, GOLD_HI, GOLD_AOD, 42, 68, false), 216, 158, null);
+        g.drawImage(renderFloatingDigit("9", aFont, GOLD_HI, GOLD_AOD, 42, 68, false), 257, 158, null);
+        drawCentered(g, "周日 12/27", fontLight.deriveFont(Font.PLAIN, 16f), GOLD_AOD, CX, 114);
         g.dispose();
         return p;
     }
 
     static double calcNonBlackRatio(BufferedImage img) {
-        int nonBlack = 0;
-        int total = img.getWidth() * img.getHeight();
+        int nb = 0, total = img.getWidth() * img.getHeight();
         for (int y = 0; y < img.getHeight(); y++) {
             for (int x = 0; x < img.getWidth(); x++) {
-                if ((img.getRGB(x, y) & 0xFFFFFF) != 0) nonBlack++;
+                if ((img.getRGB(x, y) & 0xFFFFFF) != 0) nb++;
             }
         }
-        return (nonBlack * 100.0) / total;
+        return (nb * 100.0) / total;
     }
 
     static void saveJpeg(BufferedImage src, int tw, int th, File out, float quality) throws IOException {
@@ -743,16 +693,15 @@ public class SkeletonTourbillonGenerator {
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
         g.drawImage(src, 0, 0, tw, th, null);
         g.dispose();
-        Iterator<ImageWriter> writers = ImageIO.getImageWritersByFormatName("jpg");
-        ImageWriter writer = writers.next();
+        ImageWriter w = ImageIO.getImageWritersByFormatName("jpg").next();
         try (ImageOutputStream ios = ImageIO.createImageOutputStream(out)) {
-            writer.setOutput(ios);
-            ImageWriteParam param = writer.getDefaultWriteParam();
-            param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
-            param.setCompressionQuality(quality);
-            writer.write(null, new IIOImage(scaled, null, null), param);
+            w.setOutput(ios);
+            ImageWriteParam p = w.getDefaultWriteParam();
+            p.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+            p.setCompressionQuality(quality);
+            w.write(null, new IIOImage(scaled, null, null), p);
         } finally {
-            writer.dispose();
+            w.dispose();
         }
     }
 
@@ -765,8 +714,8 @@ public class SkeletonTourbillonGenerator {
         ImageIO.write(scaled, "PNG", out);
     }
 
-    static void writeText(File file, String content) throws IOException {
-        try (Writer w = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
+    static void writeText(File f, String content) throws IOException {
+        try (Writer w = new OutputStreamWriter(new FileOutputStream(f), StandardCharsets.UTF_8)) {
             w.write(content);
         }
     }
@@ -780,10 +729,23 @@ public class SkeletonTourbillonGenerator {
         return sb.toString();
     }
 
-    static String widgetFixed(int idx, int x, int y, int w, int h, int dataType, String hitRes) {
-        return "    <container index=\"" + idx + "\" ambient_mode=\"0\" is_support_option=\"false\" rect=\"" + x + "," + y + "," + w + "," + h + "\" data_type=\"" + dataType + "\">\n" +
-               "      <layer index=\"0\" draw_type=\"SINGLE_RES\" res_active=\"" + hitRes + "\" res_name=\"" + hitRes + "\" ambient_mode=\"0\" res_position=\"" + x + "," + y + "\" res_position_relative=\"0,0\" />\n" +
-               "    </container>\n";
+    static String handLayer(int idx, String res, int size, int dialX, int dialY, int vt) {
+        int half = size / 2;
+        int rx = dialX - half, ry = dialY - half;
+        return "    <layer index=\"" + idx + "\" draw_type=\"HAND_RES\" ambient_mode=\"0\" res_active_left=\"" + res
+                + "\" res_name=\"" + res + "\" rotate_start_angel=\"0\" rotate_end_angel=\"360\" rotate_point_hand=\""
+                + half + "," + half + "\" rotate_point_angel=\"" + dialX + "," + dialY + "\" rotate_rect=\""
+                + rx + "," + ry + "," + size + "," + size + "\" rotate_rect_relative=\"" + rx + "," + ry + ","
+                + size + "," + size + "\" is_rotate_type=\"0\" value_type=\"" + vt + "\" rotation_center_x=\""
+                + dialX + "\" rotation_center_y=\"" + dialY + "\" center_x=\"" + half + "\" center_y=\"" + half + "\" />\n";
+    }
+
+    static String widgetFixed(int idx, int x, int y, int w, int h, int dt, String hit) {
+        return "    <container index=\"" + idx + "\" ambient_mode=\"0\" is_support_option=\"false\" rect=\""
+                + x + "," + y + "," + w + "," + h + "\" data_type=\"" + dt + "\">\n"
+                + "      <layer index=\"0\" draw_type=\"SINGLE_RES\" res_active=\"" + hit + "\" res_name=\"" + hit
+                + "\" ambient_mode=\"0\" res_position=\"" + x + "," + y + "\" res_position_relative=\"0,0\" />\n"
+                + "    </container>\n";
     }
 
     public static void main(String[] args) throws Exception {
@@ -803,111 +765,97 @@ public class SkeletonTourbillonGenerator {
         BufferedImage aodBg = renderAodBackground();
         String aodBgName = saveRes("bg_aod", aodBg);
 
-        // 3 independent rotating mechanical assemblies
-        BufferedImage leftGear = renderSkeletonGear(112, 24, 52.0, 41.0, ROSE_GOLD_LIGHT, ROSE_GOLD_DARK, true);
-        String leftGearName = saveRes("gear_min", leftGear);
-        BufferedImage rightGear = renderSkeletonGear(112, 20, 52.0, 41.0, STEEL_LIGHT, STEEL_DARK, false);
-        String rightGearName = saveRes("gear_hr", rightGear);
-        BufferedImage tourbillon = renderTourbillonCage();
-        String tourbillonName = saveRes("tourbillon", tourbillon);
+        // 3 precision non-concentric mechanical wheels/cages (slightly softened highlights so 10:09 pops crisply)
+        BufferedImage hrGear = renderPrecisionGear(104, 24, 48.0, 42.5, 35.5, 6, new Color(0xC4, 0xCC, 0xD8), STEEL, STEEL_DARK, false);
+        BufferedImage minGear = renderPrecisionGear(128, 32, 60.0, 54.0, 46.5, 5, new Color(0xD6, 0xBE, 0x96), GOLD, GOLD_DARK, true);
+        BufferedImage cage = renderTourbillonCage();
+        String hrGearName = saveRes("gear_hr", hrGear);
+        String minGearName = saveRes("gear_min", minGear);
+        String cageName = saveRes("cage_sec", cage);
 
-        // Floating smoked sapphire bridge above upper gears
-        BufferedImage bridge = renderSapphireBridge();
-        String bridgeName = saveRes("bridge", bridge);
+        // Elliptical radial feathered smoked-sapphire halo placed above gears & below floating HH:MM
+        BufferedImage veil = blank(260, 106, true);
+        Graphics2D vg = g2(veil);
+        vg.setPaint(new RadialGradientPaint(
+                new Rectangle2D.Float(0, 0, 260, 106),
+                new float[]{0f, 0.58f, 1f},
+                new Color[]{new Color(4, 5, 8, 210), new Color(4, 5, 8, 125), new Color(4, 5, 8, 0)},
+                MultipleGradientPaint.CycleMethod.NO_CYCLE));
+        vg.fill(new Ellipse2D.Double(0, 0, 260, 106));
+        vg.dispose();
+        String veilName = saveRes("time_veil", veil);
 
-        // 8-state lunar moonphase (116)
-        BufferedImage moon4 = null;
-        for (int i = 0; i < 8; i++) {
-            BufferedImage m = renderMoonPhase(i);
-            if (i == 4) moon4 = m;
-            saveRes("moon_" + i, m);
+        // Floating warm-platinum HH:MM digits (crisp horological Medium weight)
+        Font tFont = fontMed.deriveFont(Font.PLAIN, 62f);
+        Font aFont = fontLight.deriveFont(Font.PLAIN, 62f);
+        for (int i = 0; i < 10; i++) {
+            saveRes("tm_" + i, renderFloatingDigit(String.valueOf(i), tFont, new Color(0xFA, 0xF7, 0xF0), new Color(0xE4, 0xDF, 0xD6), 42, 68, true));
+            saveRes("at_" + i, renderFloatingDigit(String.valueOf(i), aFont, GOLD_HI, GOLD_AOD, 42, 68, false));
         }
+        String tColon = saveRes("t_colon", renderFloatingColon(18, 68, GOLD_HI, true));
+        String aColon = saveRes("a_colon", renderFloatingColon(18, 68, GOLD_AOD, false));
 
-        // Top-left date & weekday + ruby unread dot
+        // Realistic silver moonphase (8 states, 116)
+        for (int i = 0; i < 8; i++) saveRes("moon_" + i, renderSilverMoon(i));
+
+        // Corner dates & telemetry sprites (unified warm silver CORNER_TEXT)
         String[] weeks = {"周一", "周二", "周三", "周四", "周五", "周六", "周日"};
-        for (int i = 0; i < 7; i++) saveRes("wk_" + i, renderTextSprite(weeks[i], fontCnBold.deriveFont(Font.BOLD, 16f), ROSE_GOLD, 42, 22));
-        Font dtFont = fontNumSemi.deriveFont(Font.PLAIN, 16f);
-        for (int i = 0; i < 12; i++) saveRes("mon_" + i, renderTextSprite(String.format(Locale.ROOT, "%02d", i + 1), dtFont, IVORY, 22, 22));
-        String dtSlash = saveRes("dt_slash", renderTextSprite("/", dtFont, MUTED_GRAY, 8, 22));
-        for (int i = 0; i < 10; i++) saveRes("dd_" + i, renderTextSprite(String.valueOf(i), dtFont, IVORY, 11, 22));
-
-        String msg0 = saveRes("msg_0", blank(10, 10, true));
-        BufferedImage m1 = blank(10, 10, true);
-        Graphics2D mg = g2(m1); mg.setColor(RUBY); mg.fill(new Ellipse2D.Double(0.5, 0.5, 9, 9)); mg.dispose();
+        Font dFont = fontLight.deriveFont(Font.PLAIN, 16.5f);
+        for (int i = 0; i < 7; i++) {
+            saveRes("wk_" + i, renderTextSprite(weeks[i], dFont, CORNER_TEXT, 38, 22));
+            saveRes("awk_" + i, renderTextSprite(weeks[i], fontLight.deriveFont(Font.PLAIN, 16f), GOLD_AOD, 38, 22));
+        }
+        for (int i = 0; i < 12; i++) {
+            saveRes("mon_" + i, renderTextSprite(String.format(Locale.ROOT, "%02d", i + 1), dFont, CORNER_TEXT, 22, 22));
+            saveRes("amon_" + i, renderTextSprite(String.format(Locale.ROOT, "%02d", i + 1), fontLight.deriveFont(Font.PLAIN, 16f), GOLD_AOD, 22, 22));
+        }
+        String dSlash = saveRes("d_slash", renderTextSprite("/", dFont, STEEL_MID, 9, 22));
+        String aSlash = saveRes("a_slash", renderTextSprite("/", fontLight.deriveFont(Font.PLAIN, 16f), GOLD_AOD_DIM, 9, 22));
+        for (int i = 0; i < 10; i++) {
+            saveRes("dd_" + i, renderTextSprite(String.valueOf(i), dFont, CORNER_TEXT, 10, 22));
+            saveRes("add_" + i, renderTextSprite(String.valueOf(i), fontLight.deriveFont(Font.PLAIN, 16f), GOLD_AOD, 10, 22));
+            saveRes("tp_" + i, renderTextSprite(String.valueOf(i), fontLight.deriveFont(Font.PLAIN, 17.5f), CORNER_TEXT, 11, 24));
+            saveRes("sm_" + i, renderTextSprite(String.valueOf(i), fontLight.deriveFont(Font.PLAIN, 16.5f), CORNER_TEXT, 10, 22));
+            saveRes("st_" + i, renderTextSprite(String.valueOf(i), fontLight.deriveFont(Font.PLAIN, 16f), CORNER_TEXT, 10, 22));
+        }
+        for (int i = 0; i < 28; i++) saveRes("wea_" + i, renderMonoWeather(i));
+        String tpMinus = saveRes("tp_minus", renderTextSprite("-", fontLight.deriveFont(Font.PLAIN, 17.5f), CORNER_TEXT, 8, 24));
+        String tpDef = saveRes("tp_def", renderTextSprite("-", fontLight.deriveFont(Font.PLAIN, 17.5f), CORNER_TEXT, 10, 24));
+        String tpDeg = saveRes("tp_deg", renderTextSprite("°", fontLight.deriveFont(Font.PLAIN, 17.5f), CORNER_TEXT, 9, 24));
+        String batPct = saveRes("bat_pct", renderTextSprite("%", fontLight.deriveFont(Font.PLAIN, 13.5f), STEEL_MID, 14, 22));
+        String hrDef = saveRes("hr_def", renderTextSprite("-", fontLight.deriveFont(Font.PLAIN, 16.5f), CORNER_TEXT, 10, 22));
+        // Tiny unread dot (6x6)
+        String msg0 = saveRes("msg_0", blank(6, 6, true));
+        BufferedImage m1 = blank(6, 6, true);
+        Graphics2D mg = g2(m1); mg.setColor(RUBY_CORE); mg.fill(new Ellipse2D.Double(0.5, 0.5, 5, 5)); mg.dispose();
         String msg1 = saveRes("msg_1", m1);
+        String hit = saveRes("hit", blank(8, 8, true));
 
-        // Top-right barometer (18px)
-        Font barFont = fontNumBold.deriveFont(Font.BOLD, 18f);
-        for (int i = 0; i < 10; i++) saveRes("bar_" + i, renderTextSprite(String.valueOf(i), barFont, IVORY, 11, 24));
-        String barDef = saveRes("bar_def", renderTextSprite("-", barFont, IVORY, 11, 24));
-
-        // Sub-dial digits: HR/PWR (15px), Steps (12.5px), Temp (14px), Cal (15px)
-        Font f15 = fontNumBold.deriveFont(Font.BOLD, 15f);
-        for (int i = 0; i < 10; i++) saveRes("n15_" + i, renderTextSprite(String.valueOf(i), f15, IVORY, 10, 20));
-        String n15Def = saveRes("n15_def", renderTextSprite("-", f15, IVORY, 9, 20));
-
-        Font f12 = fontNumBold.deriveFont(Font.BOLD, 12.5f);
-        for (int i = 0; i < 10; i++) saveRes("st_" + i, renderTextSprite(String.valueOf(i), f12, IVORY, 8, 18));
-
-        for (int i = 0; i < 28; i++) saveRes("wea_" + i, renderWeatherSmall(i));
-        Font f14 = fontNumBold.deriveFont(Font.BOLD, 14f);
-        for (int i = 0; i < 10; i++) saveRes("tp_" + i, renderTextSprite(String.valueOf(i), f14, IVORY, 9, 18));
-        String tpMinus = saveRes("tp_minus", renderTextSprite("-", f14, IVORY, 6, 18));
-        String tpDef = saveRes("tp_def", renderTextSprite("-", f14, IVORY, 8, 18));
-        String tpDeg = saveRes("tp_deg", renderTextSprite("°", f14, IVORY, 8, 18));
-
-        // Sculpted bridge HH:MM (46x50) + AOD hollow rose-gold HH:MM (58x88)
-        for (int i = 0; i < 10; i++) saveRes("td_" + i, renderRoundedDigit(i, 46, 50, 0.92f, 2.8f, IVORY, false));
-        String tColon = saveRes("t_colon", renderColon(16, 50, 8.0f, ROSE_GOLD, false));
-        for (int i = 0; i < 10; i++) saveRes("ad_" + i, renderRoundedDigit(i, 58, 88, 0.88f, 1.8f, AOD_GOLD, true));
-        String aColon = saveRes("a_colon", renderColon(18, 88, 7.5f, AOD_GOLD, true));
-
-        // AOD date row (Light)
-        Font adFont = fontNumLight.deriveFont(Font.PLAIN, 18f);
-        Font awFont = fontCnLight.deriveFont(Font.PLAIN, 18f);
-        for (int i = 0; i < 12; i++) saveRes("amon_" + i, renderTextSprite(String.format(Locale.ROOT, "%02d", i + 1), adFont, AOD_GOLD_DIM, 24, 24));
-        String aSlash = saveRes("a_slash", renderTextSprite("/", adFont, AOD_GOLD_DIM, 9, 24));
-        for (int i = 0; i < 10; i++) saveRes("add_" + i, renderTextSprite(String.valueOf(i), adFont, AOD_GOLD_DIM, 12, 24));
-        for (int i = 0; i < 7; i++) saveRes("awk_" + i, renderTextSprite(weeks[i], awFont, AOD_GOLD_DIM, 44, 24));
-
-        String hit = saveRes("hit", blank(32, 32, true));
-
-        BufferedImage prevActive = renderPreviewActive(activeBg, leftGear, rightGear, tourbillon, bridge, moon4);
+        BufferedImage prevActive = renderPreviewActive(activeBg, hrGear, minGear, cage);
         BufferedImage prevAod = renderPreviewAod(aodBg);
-        System.out.printf(Locale.ROOT, "SkeletonTourbillon AOD non-black pixel ratio: %.2f%% (limit < 10%%)%n", calcNonBlackRatio(prevAod));
+        System.out.printf(Locale.ROOT, "SkeletonTourbillon v2 AOD non-black pixel ratio: %.2f%% (limit < 10%%)%n", calcNonBlackRatio(prevAod));
 
-        savePngScaled(prevActive, 226, 276, new File(previewDir, "res.png"));
+        savePngScaled(prevActive, 205, 251, new File(previewDir, "res.png"));
         saveJpeg(prevActive, 820, 1004, new File(previewDir, "cover.jpg"), 0.88f);
-        saveJpeg(prevActive, 328, 402, new File(previewDir, "icon.jpg"), 0.88f);
+        saveJpeg(prevActive, 410, 502, new File(previewDir, "icon.jpg"), 0.88f);
         saveJpeg(prevAod, 820, 1004, new File(previewDir, "aod.jpg"), 0.88f);
         if (verifyActiveOut != null) { verifyActiveOut.getParentFile().mkdirs(); ImageIO.write(prevActive, "PNG", verifyActiveOut); }
         if (verifyAodOut != null) { verifyAodOut.getParentFile().mkdirs(); ImageIO.write(prevAod, "PNG", verifyAodOut); }
 
-        String descXml =
-            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
-            "<HnTheme>\n" +
+        writeText(new File(projDir, "description.xml"),
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<HnTheme>\n" +
             "  <title>Skeleton Tourbillon</title>\n" +
             "  <title-cn>三轴镂空陀飞轮</title-cn>\n" +
-            "  <author>Meraki</author>\n" +
-            "  <designer>Meraki</designer>\n" +
-            "  <screen>HNHD07</screen>\n" +
-            "  <version>1.0.0</version>\n" +
-            "  <briefInfo>原创三轴机械镂空表盘：分针玫瑰金齿轮、时针精钢齿轮与 6 点位飞行陀飞轮笼架各自独立旋转，熏黑蓝宝石桥板悬浮遮挡，配真实 8 态月相与玫瑰金线框 AOD。</briefInfo>\n" +
-            "  <font>Default</font>\n" +
-            "  <font-cn>默认</font-cn>\n" +
-            "</HnTheme>\n";
-        writeText(new File(projDir, "description.xml"), descXml);
+            "  <author>Meraki</author>\n  <designer>Meraki</designer>\n" +
+            "  <screen>HNHD07</screen>\n  <version>2.0.0</version>\n" +
+            "  <briefInfo>高级制表镂空三轴机械表盘 v2：精钢与香槟金双偏心细齿齿轮 + 6 点位飞行陀飞轮笼架（配阿基米德游丝与烤蓝秒尖）+ 写实银月相 + 无框悬浮数字与极简香槟 AOD。</briefInfo>\n" +
+            "  <font>Default</font>\n  <font-cn>默认</font-cn>\n</HnTheme>\n");
 
-        String infoXml =
-            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
-            "<HnTheme>\n" +
-            "  <title>Skeleton Tourbillon</title>\n" +
-            "  <title-cn>三轴镂空陀飞轮</title-cn>\n" +
-            "  <version>1.0.0</version>\n" +
-            "  <screen>HNHD07</screen>\n" +
-            "  <extra>{\"zh-cn\":{\"title\":\"三轴镂空陀飞轮\"},\"en\":{\"title\":\"Skeleton Tourbillon\"}}</extra>\n" +
-            "</HnTheme>\n";
-        writeText(new File(projDir, "watchface/watch_face_info.xml"), infoXml);
+        writeText(new File(projDir, "watchface/watch_face_info.xml"),
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<HnTheme>\n" +
+            "  <title>Skeleton Tourbillon</title>\n  <title-cn>三轴镂空陀飞轮</title-cn>\n" +
+            "  <version>2.0.0</version>\n  <screen>HNHD07</screen>\n" +
+            "  <extra>{\"zh-cn\":{\"title\":\"三轴镂空陀飞轮\"},\"en\":{\"title\":\"Skeleton Tourbillon\"}}</extra>\n</HnTheme>\n");
 
         StringBuilder sb = new StringBuilder();
         sb.append("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<watchface>\n");
@@ -918,71 +866,63 @@ public class SkeletonTourbillonGenerator {
 
         int di = 0;
         sb.append("  <element label=\"DATE\" index=\"1\">\n");
-        // Moonphase (116)
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("moon_", 8)).append("\" res_name=\"").append(resList("moon_", 8)).append("\" ambient_mode=\"0\" res_position=\"173,66\" res_position_relative=\"173,66\" value_type=\"116\" unused_data_type=\"0\" />\n");
-        // Top-left weekday (52) + unread dot (72) + MM/DD (51,/,70,71)
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("wk_", 7)).append("\" res_name=\"").append(resList("wk_", 7)).append("\" ambient_mode=\"0\" res_position=\"41,33\" res_position_relative=\"41,33\" value_type=\"52\" unused_data_type=\"0\" />\n");
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(msg0).append(",").append(msg1).append("\" res_name=\"").append(msg0).append(",").append(msg1).append("\" ambient_mode=\"0\" res_position=\"91,38\" res_position_relative=\"91,38\" value_type=\"72\" unused_data_type=\"0\" />\n");
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("mon_", 12)).append("\" res_name=\"").append(resList("mon_", 12)).append("\" ambient_mode=\"0\" res_position=\"36,61\" res_position_relative=\"36,61\" value_type=\"51\" unused_data_type=\"0\" />\n");
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SINGLE_RES\" res_active=\"").append(dtSlash).append("\" res_name=\"").append(dtSlash).append("\" ambient_mode=\"0\" res_position=\"58,61\" res_position_relative=\"58,61\" />\n");
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("dd_", 10)).append("\" res_name=\"").append(resList("dd_", 10)).append("\" ambient_mode=\"0\" res_position=\"66,61\" res_position_relative=\"66,61\" value_type=\"70\" unused_data_type=\"0\" />\n");
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("dd_", 10)).append("\" res_name=\"").append(resList("dd_", 10)).append("\" ambient_mode=\"0\" res_position=\"77,61\" res_position_relative=\"77,61\" value_type=\"71\" unused_data_type=\"0\" />\n");
-        // Top-right barometer (7)
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"COMBINED_RES\" res_active=\"").append(resList("bar_", 10)).append("\" res_name=\"").append(resList("bar_", 10)).append("\" ambient_mode=\"0\" res_align=\"RIGHT\" res_position=\"364,37\" res_position_relative=\"364,37\" value_type=\"7\" unused_data_type=\"0\" res_default=\"").append(barDef).append("\" x_offset=\"0\" y_offset=\"0\" float_data=\"0\" />\n");
-        // 4 symmetrical Swiss sub-dials
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"ARC_RES\" ambient_mode=\"0\" res_name=\"\" cap_type=\"round\" has_cap_type=\"1\" res_secondary=\"\" rect=\"50,288,60,60\" rect_relative=\"50,288,60,60\" center_point=\"30,30\" center_point_relative=\"30,30\" radius=\"26\" line_width=\"4\" start_angle=\"0\" end_angle=\"360\" value_type=\"157\" unused_data_type=\"0\" arc_color=\"#FFEB2655\" />\n");
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"COMBINED_RES\" res_active=\"").append(resList("n15_", 10)).append("\" res_name=\"").append(resList("n15_", 10)).append("\" ambient_mode=\"0\" res_align=\"CENTER\" res_position=\"80,325\" res_position_relative=\"80,325\" value_type=\"2\" unused_data_type=\"0\" res_default=\"").append(n15Def).append("\" x_offset=\"0\" y_offset=\"0\" float_data=\"0\" />\n");
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"ARC_RES\" ambient_mode=\"0\" res_name=\"\" cap_type=\"round\" has_cap_type=\"1\" res_secondary=\"\" rect=\"50,358,60,60\" rect_relative=\"50,358,60,60\" center_point=\"30,30\" center_point_relative=\"30,30\" radius=\"26\" line_width=\"4\" start_angle=\"0\" end_angle=\"360\" value_type=\"163\" unused_data_type=\"0\" arc_color=\"#FF34D378\" />\n");
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"COMBINED_RES\" res_active=\"").append(resList("n15_", 10)).append("\" res_name=\"").append(resList("n15_", 10)).append("\" ambient_mode=\"0\" res_align=\"CENTER\" res_position=\"80,395\" res_position_relative=\"80,395\" value_type=\"9\" unused_data_type=\"0\" x_offset=\"0\" y_offset=\"0\" float_data=\"0\" />\n");
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"ARC_RES\" ambient_mode=\"0\" res_name=\"\" cap_type=\"round\" has_cap_type=\"1\" res_secondary=\"\" rect=\"300,288,60,60\" rect_relative=\"300,288,60,60\" center_point=\"30,30\" center_point_relative=\"30,30\" radius=\"26\" line_width=\"4\" start_angle=\"0\" end_angle=\"360\" value_type=\"161\" unused_data_type=\"0\" arc_color=\"#FFE6B980\" />\n");
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"COMBINED_RES\" res_active=\"").append(resList("st_", 10)).append("\" res_name=\"").append(resList("st_", 10)).append("\" ambient_mode=\"0\" res_align=\"CENTER\" res_position=\"330,325\" res_position_relative=\"330,325\" value_type=\"0\" unused_data_type=\"0\" x_offset=\"0\" y_offset=\"0\" float_data=\"0\" />\n");
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("wea_", 28)).append("\" res_name=\"").append(resList("wea_", 28)).append("\" ambient_mode=\"0\" res_position=\"318,368\" res_position_relative=\"318,368\" value_type=\"248\" unused_data_type=\"0\" />\n");
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"COMBINED_RES\" res_active=\"").append(resList("tp_", 10)).append("\" res_name=\"").append(resList("tp_", 10)).append("\" ambient_mode=\"0\" res_align=\"RIGHT\" res_position=\"336,391\" res_position_relative=\"336,391\" value_type=\"4\" unused_data_type=\"0\" res_sign=\"").append(tpMinus).append("\" res_default=\"").append(tpDef).append("\" x_offset=\"0\" y_offset=\"0\" float_data=\"0\" />\n");
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SINGLE_RES\" res_active=\"").append(tpDeg).append("\" res_name=\"").append(tpDeg).append("\" ambient_mode=\"0\" res_position=\"337,391\" res_position_relative=\"337,391\" />\n");
-        // Bottom calories plaque (1)
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"COMBINED_RES\" res_active=\"").append(resList("n15_", 10)).append("\" res_name=\"").append(resList("n15_", 10)).append("\" ambient_mode=\"0\" res_align=\"RIGHT\" res_position=\"206,441\" res_position_relative=\"206,441\" value_type=\"1\" unused_data_type=\"0\" x_offset=\"0\" y_offset=\"0\" float_data=\"0\" />\n");
-        // AOD date row (12/26 周六)
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("amon_", 12)).append("\" res_name=\"").append(resList("amon_", 12)).append("\" ambient_mode=\"1\" res_position=\"150,262\" res_position_relative=\"150,262\" value_type=\"51\" unused_data_type=\"0\" />\n");
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SINGLE_RES\" res_active=\"").append(aSlash).append("\" res_name=\"").append(aSlash).append("\" ambient_mode=\"1\" res_position=\"175,262\" res_position_relative=\"175,262\" />\n");
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("add_", 10)).append("\" res_name=\"").append(resList("add_", 10)).append("\" ambient_mode=\"1\" res_position=\"185,262\" res_position_relative=\"185,262\" value_type=\"70\" unused_data_type=\"0\" />\n");
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("add_", 10)).append("\" res_name=\"").append(resList("add_", 10)).append("\" ambient_mode=\"1\" res_position=\"197,262\" res_position_relative=\"197,262\" value_type=\"71\" unused_data_type=\"0\" />\n");
-        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("awk_", 7)).append("\" res_name=\"").append(resList("awk_", 7)).append("\" ambient_mode=\"1\" res_position=\"216,262\" res_position_relative=\"216,262\" value_type=\"52\" unused_data_type=\"0\" />\n");
+        // 12 o'clock realistic silver moonphase (116)
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("moon_", 8)).append("\" res_name=\"").append(resList("moon_", 8)).append("\" ambient_mode=\"0\" res_position=\"").append(MOON_X - 14).append(",").append(MOON_Y - 14).append("\" res_position_relative=\"").append(MOON_X - 14).append(",").append(MOON_Y - 14).append("\" value_type=\"116\" unused_data_type=\"0\" />\n");
+        // Top-left weekday + date + tiny unread dot (pulled inside Fit 6 safe zone)
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("wk_", 7)).append("\" res_name=\"").append(resList("wk_", 7)).append("\" ambient_mode=\"0\" res_position=\"38,31\" res_position_relative=\"38,31\" value_type=\"52\" unused_data_type=\"0\" />\n");
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("mon_", 12)).append("\" res_name=\"").append(resList("mon_", 12)).append("\" ambient_mode=\"0\" res_position=\"78,31\" res_position_relative=\"78,31\" value_type=\"51\" unused_data_type=\"0\" />\n");
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SINGLE_RES\" res_active=\"").append(dSlash).append("\" res_name=\"").append(dSlash).append("\" ambient_mode=\"0\" res_position=\"100,31\" res_position_relative=\"100,31\" />\n");
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("dd_", 10)).append("\" res_name=\"").append(resList("dd_", 10)).append("\" ambient_mode=\"0\" res_position=\"109,31\" res_position_relative=\"109,31\" value_type=\"70\" unused_data_type=\"0\" />\n");
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("dd_", 10)).append("\" res_name=\"").append(resList("dd_", 10)).append("\" ambient_mode=\"0\" res_position=\"119,31\" res_position_relative=\"119,31\" value_type=\"71\" unused_data_type=\"0\" />\n");
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(msg0).append(",").append(msg1).append("\" res_name=\"").append(msg0).append(",").append(msg1).append("\" ambient_mode=\"0\" res_position=\"133,39\" res_position_relative=\"133,39\" value_type=\"72\" unused_data_type=\"0\" />\n");
+        // Top-right monochrome weather + temp
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("wea_", 28)).append("\" res_name=\"").append(resList("wea_", 28)).append("\" ambient_mode=\"0\" res_position=\"302,30\" res_position_relative=\"302,30\" value_type=\"248\" unused_data_type=\"0\" />\n");
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"COMBINED_RES\" res_active=\"").append(resList("tp_", 10)).append("\" res_name=\"").append(resList("tp_", 10)).append("\" ambient_mode=\"0\" res_align=\"RIGHT\" res_position=\"357,30\" res_position_relative=\"357,30\" value_type=\"4\" unused_data_type=\"0\" res_sign=\"").append(tpMinus).append("\" res_default=\"").append(tpDef).append("\" x_offset=\"0\" y_offset=\"0\" float_data=\"0\" />\n");
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SINGLE_RES\" res_active=\"").append(tpDeg).append("\" res_name=\"").append(tpDeg).append("\" ambient_mode=\"0\" res_position=\"358,30\" res_position_relative=\"358,30\" />\n");
+        // Bottom-left HR arc (157) + value (2), Bottom-right Battery arc (163) + value (9)
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"ARC_RES\" ambient_mode=\"0\" res_name=\"\" cap_type=\"round\" has_cap_type=\"1\" res_secondary=\"\" rect=\"9,55,392,392\" rect_relative=\"9,55,392,392\" center_point=\"196,196\" center_point_relative=\"196,196\" radius=\"196\" line_width=\"3\" start_angle=\"252\" end_angle=\"216\" value_type=\"157\" unused_data_type=\"0\" arc_color=\"#FFA88A5B\" />\n");
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"COMBINED_RES\" res_active=\"").append(resList("sm_", 10)).append("\" res_name=\"").append(resList("sm_", 10)).append("\" ambient_mode=\"0\" res_align=\"CENTER\" res_position=\"52,434\" res_position_relative=\"52,434\" value_type=\"2\" unused_data_type=\"0\" res_default=\"").append(hrDef).append("\" x_offset=\"0\" y_offset=\"0\" float_data=\"0\" />\n");
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"ARC_RES\" ambient_mode=\"0\" res_name=\"\" cap_type=\"round\" has_cap_type=\"1\" res_secondary=\"\" rect=\"9,55,392,392\" rect_relative=\"9,55,392,392\" center_point=\"196,196\" center_point_relative=\"196,196\" radius=\"196\" line_width=\"3\" start_angle=\"144\" end_angle=\"108\" value_type=\"163\" unused_data_type=\"0\" arc_color=\"#FFD8BC8C\" />\n");
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"COMBINED_RES\" res_active=\"").append(resList("sm_", 10)).append("\" res_name=\"").append(resList("sm_", 10)).append("\" ambient_mode=\"0\" res_align=\"RIGHT\" res_position=\"360,423\" res_position_relative=\"360,423\" value_type=\"9\" unused_data_type=\"0\" x_offset=\"0\" y_offset=\"0\" float_data=\"0\" />\n");
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SINGLE_RES\" res_active=\"").append(batPct).append("\" res_name=\"").append(batPct).append("\" ambient_mode=\"0\" res_position=\"361,423\" res_position_relative=\"361,423\" />\n");
+        // Bottom center minimal steps (0)
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"COMBINED_RES\" res_active=\"").append(resList("st_", 10)).append("\" res_name=\"").append(resList("st_", 10)).append("\" ambient_mode=\"0\" res_align=\"CENTER\" res_position=\"212,460\" res_position_relative=\"212,460\" value_type=\"0\" unused_data_type=\"0\" x_offset=\"0\" y_offset=\"0\" float_data=\"0\" />\n");
+        // AOD top minimal date (shifted down to clear 11/1 o'clock ticks)
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("awk_", 7)).append("\" res_name=\"").append(resList("awk_", 7)).append("\" ambient_mode=\"1\" res_position=\"159,103\" res_position_relative=\"159,103\" value_type=\"52\" unused_data_type=\"0\" />\n");
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("amon_", 12)).append("\" res_name=\"").append(resList("amon_", 12)).append("\" ambient_mode=\"1\" res_position=\"199,103\" res_position_relative=\"199,103\" value_type=\"51\" unused_data_type=\"0\" />\n");
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SINGLE_RES\" res_active=\"").append(aSlash).append("\" res_name=\"").append(aSlash).append("\" ambient_mode=\"1\" res_position=\"221,103\" res_position_relative=\"221,103\" />\n");
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("add_", 10)).append("\" res_name=\"").append(resList("add_", 10)).append("\" ambient_mode=\"1\" res_position=\"230,103\" res_position_relative=\"230,103\" value_type=\"70\" unused_data_type=\"0\" />\n");
+        sb.append("    <layer index=\"").append(di++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("add_", 10)).append("\" res_name=\"").append(resList("add_", 10)).append("\" ambient_mode=\"1\" res_position=\"240,103\" res_position_relative=\"240,103\" value_type=\"71\" unused_data_type=\"0\" />\n");
         sb.append("  </element>\n");
 
-        // TIME: 3D Z-order! 3 rotating gears/tourbillon -> floating sapphire bridge -> HH:MM digits -> AOD hollow HH:MM
+        // TIME: 3 non-concentric rotating mechanical axes + feathered smoked-sapphire veil + floating HH:MM above them
         int ti = 0;
         sb.append("  <element label=\"TIME\" index=\"2\">\n");
-        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"HAND_RES\" ambient_mode=\"0\" res_active_left=\"").append(leftGearName).append("\" res_name=\"").append(leftGearName).append("\" rotate_start_angel=\"0\" rotate_end_angel=\"360\" rotate_point_hand=\"56,56\" rotate_point_angel=\"116,160\" rotate_rect=\"60,104,112,112\" rotate_rect_relative=\"60,104,112,112\" is_rotate_type=\"0\" value_type=\"153\" rotation_center_x=\"116\" rotation_center_y=\"160\" center_x=\"56\" center_y=\"56\" />\n");
-        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"HAND_RES\" ambient_mode=\"0\" res_active_left=\"").append(rightGearName).append("\" res_name=\"").append(rightGearName).append("\" rotate_start_angel=\"0\" rotate_end_angel=\"360\" rotate_point_hand=\"56,56\" rotate_point_angel=\"294,160\" rotate_rect=\"238,104,112,112\" rotate_rect_relative=\"238,104,112,112\" is_rotate_type=\"0\" value_type=\"150\" rotation_center_x=\"294\" rotation_center_y=\"160\" center_x=\"56\" center_y=\"56\" />\n");
-        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"HAND_RES\" ambient_mode=\"0\" res_active_left=\"").append(tourbillonName).append("\" res_name=\"").append(tourbillonName).append("\" rotate_start_angel=\"0\" rotate_end_angel=\"360\" rotate_point_hand=\"67,67\" rotate_point_angel=\"205,356\" rotate_rect=\"138,289,134,134\" rotate_rect_relative=\"138,289,134,134\" is_rotate_type=\"0\" value_type=\"154\" rotation_center_x=\"205\" rotation_center_y=\"356\" center_x=\"67\" center_y=\"67\" />\n");
-        // Smoked translucent sapphire bridge overlapping bottom of both upper gears!
-        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SINGLE_RES\" res_active=\"").append(bridgeName).append("\" res_name=\"").append(bridgeName).append("\" ambient_mode=\"0\" res_position=\"34,196\" res_position_relative=\"34,196\" />\n");
-        // Sculpted ivory HH:MM digits sitting cleanly on top of the bridge
-        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("td_", 10)).append("\" res_name=\"").append(resList("td_", 10)).append("\" ambient_mode=\"0\" res_position=\"98,206\" res_position_relative=\"98,206\" value_type=\"59\" unused_data_type=\"0\" />\n");
-        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("td_", 10)).append("\" res_name=\"").append(resList("td_", 10)).append("\" ambient_mode=\"0\" res_position=\"146,206\" res_position_relative=\"146,206\" value_type=\"60\" unused_data_type=\"0\" />\n");
-        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SINGLE_RES\" res_active=\"").append(tColon).append("\" res_name=\"").append(tColon).append("\" ambient_mode=\"0\" res_position=\"196,206\" res_position_relative=\"196,206\" />\n");
-        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("td_", 10)).append("\" res_name=\"").append(resList("td_", 10)).append("\" ambient_mode=\"0\" res_position=\"216,206\" res_position_relative=\"216,206\" value_type=\"61\" unused_data_type=\"0\" />\n");
-        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("td_", 10)).append("\" res_name=\"").append(resList("td_", 10)).append("\" ambient_mode=\"0\" res_position=\"264,206\" res_position_relative=\"264,206\" value_type=\"62\" unused_data_type=\"0\" />\n");
-        // AOD rose-gold hollow HH:MM (NO seconds)
-        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("ad_", 10)).append("\" res_name=\"").append(resList("ad_", 10)).append("\" ambient_mode=\"1\" res_position=\"76,152\" res_position_relative=\"76,152\" value_type=\"59\" unused_data_type=\"0\" />\n");
-        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("ad_", 10)).append("\" res_name=\"").append(resList("ad_", 10)).append("\" ambient_mode=\"1\" res_position=\"136,152\" res_position_relative=\"136,152\" value_type=\"60\" unused_data_type=\"0\" />\n");
-        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SINGLE_RES\" res_active=\"").append(aColon).append("\" res_name=\"").append(aColon).append("\" ambient_mode=\"1\" res_position=\"196,152\" res_position_relative=\"196,152\" />\n");
-        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("ad_", 10)).append("\" res_name=\"").append(resList("ad_", 10)).append("\" ambient_mode=\"1\" res_position=\"216,152\" res_position_relative=\"216,152\" value_type=\"61\" unused_data_type=\"0\" />\n");
-        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("ad_", 10)).append("\" res_name=\"").append(resList("ad_", 10)).append("\" ambient_mode=\"1\" res_position=\"276,152\" res_position_relative=\"276,152\" value_type=\"62\" unused_data_type=\"0\" />\n");
+        sb.append(handLayer(ti++, hrGearName, 104, HR_WHEEL_X, HR_WHEEL_Y, 150));
+        sb.append(handLayer(ti++, minGearName, 128, MIN_WHEEL_X, MIN_WHEEL_Y, 153));
+        sb.append(handLayer(ti++, cageName, 136, TOURB_X, TOURB_Y, 154));
+        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SINGLE_RES\" res_active=\"").append(veilName).append("\" res_name=\"").append(veilName).append("\" ambient_mode=\"0\" res_position=\"").append(CX - 130).append(",140\" res_position_relative=\"").append(CX - 130).append(",140\" />\n");
+        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("tm_", 10)).append("\" res_name=\"").append(resList("tm_", 10)).append("\" ambient_mode=\"0\" res_position=\"111,158\" res_position_relative=\"111,158\" value_type=\"59\" unused_data_type=\"0\" />\n");
+        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("tm_", 10)).append("\" res_name=\"").append(resList("tm_", 10)).append("\" ambient_mode=\"0\" res_position=\"152,158\" res_position_relative=\"152,158\" value_type=\"60\" unused_data_type=\"0\" />\n");
+        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SINGLE_RES\" res_active=\"").append(tColon).append("\" res_name=\"").append(tColon).append("\" ambient_mode=\"0\" res_position=\"196,158\" res_position_relative=\"196,158\" />\n");
+        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("tm_", 10)).append("\" res_name=\"").append(resList("tm_", 10)).append("\" ambient_mode=\"0\" res_position=\"216,158\" res_position_relative=\"216,158\" value_type=\"61\" unused_data_type=\"0\" />\n");
+        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("tm_", 10)).append("\" res_name=\"").append(resList("tm_", 10)).append("\" ambient_mode=\"0\" res_position=\"257,158\" res_position_relative=\"257,158\" value_type=\"62\" unused_data_type=\"0\" />\n");
+        // AOD floating time (no seconds)
+        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("at_", 10)).append("\" res_name=\"").append(resList("at_", 10)).append("\" ambient_mode=\"1\" res_position=\"111,158\" res_position_relative=\"111,158\" value_type=\"59\" unused_data_type=\"0\" />\n");
+        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("at_", 10)).append("\" res_name=\"").append(resList("at_", 10)).append("\" ambient_mode=\"1\" res_position=\"152,158\" res_position_relative=\"152,158\" value_type=\"60\" unused_data_type=\"0\" />\n");
+        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SINGLE_RES\" res_active=\"").append(aColon).append("\" res_name=\"").append(aColon).append("\" ambient_mode=\"1\" res_position=\"196,158\" res_position_relative=\"196,158\" />\n");
+        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("at_", 10)).append("\" res_name=\"").append(resList("at_", 10)).append("\" ambient_mode=\"1\" res_position=\"216,158\" res_position_relative=\"216,158\" value_type=\"61\" unused_data_type=\"0\" />\n");
+        sb.append("    <layer index=\"").append(ti++).append("\" draw_type=\"SELECTED_RES\" res_active=\"").append(resList("at_", 10)).append("\" res_name=\"").append(resList("at_", 10)).append("\" ambient_mode=\"1\" res_position=\"257,158\" res_position_relative=\"257,158\" value_type=\"62\" unused_data_type=\"0\" />\n");
         sb.append("  </element>\n");
 
-        // 10 fixed WIDGET jumps
+        // WIDGET: 6 clean click-to-jump hotspots
         sb.append("  <element label=\"WIDGET\" index=\"3\">\n");
-        sb.append(widgetFixed(0, 32, 28, 58, 58, 28, hit));    // 日期 -> 闹钟
-        sb.append(widgetFixed(1, 86, 28, 30, 32, 18, hit));    // 未读红宝石
-        sb.append(widgetFixed(2, 276, 28, 96, 56, 23, hit));   // 气压
-        sb.append(widgetFixed(3, 34, 198, 342, 70, 29, hit));  // 桥板 -> 秒表
-        sb.append(widgetFixed(4, 140, 286, 130, 130, 30, hit));// 陀飞轮 -> 计时器
-        sb.append(widgetFixed(5, 50, 288, 60, 60, 11, hit));   // 心率
-        sb.append(widgetFixed(6, 50, 358, 60, 60, 33, hit));   // 动储 -> 活动记录
-        sb.append(widgetFixed(7, 300, 288, 60, 60, 10, hit));  // 步数
-        sb.append(widgetFixed(8, 300, 358, 60, 60, 21, hit));  // 天气
-        sb.append(widgetFixed(9, 134, 439, 142, 26, 12, hit)); // 卡路里
+        sb.append(widgetFixed(0, 24, 18, 108, 42, 28, hit));    // Date -> Alarm
+        sb.append(widgetFixed(1, 304, 18, 86, 42, 21, hit));    // Weather
+        sb.append(widgetFixed(2, 106, 152, 198, 80, 30, hit));  // Time -> Timer
+        sb.append(widgetFixed(3, 138, 270, 134, 134, 29, hit)); // Tourbillon -> Stopwatch
+        sb.append(widgetFixed(4, 18, 404, 62, 56, 11, hit));    // Heart Rate
+        sb.append(widgetFixed(5, 160, 446, 94, 36, 10, hit));   // Steps
         sb.append("  </element>\n</watchface>\n");
 
         writeText(new File(projDir, "watchface/watch_face_config.xml"), sb.toString());
